@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Exo+2:wght@800;900&display=swap" rel="stylesheet">
+<title>Бағалау тақтасы · 10-«А»</title>
+<style>
+:root{
+  --bg:#05060f; --ink:#f2f4ff; --muted:#8f97b8; --gold:#ffcf5a; --line:rgba(255,255,255,.1);
+  --glass:rgba(255,255,255,.055); --glass2:rgba(255,255,255,.09);
+  --g0:#c06bff; --g1:#22e6b0; --g2:#ff5a6e;
+  --gg0:linear-gradient(90deg,#7b2cff,#c06bff 60%,#f0a8ff);
+  --gg1:linear-gradient(90deg,#008f86,#22e6b0 60%,#a8ffe6);
+  --gg2:linear-gradient(90deg,#c8102e,#ff5a6e 60%,#ffb3a0);
+  --ok:#3dff9a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Montserrat','Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.hidden{display:none!important}
+.num{font-family:'Exo 2','Montserrat',sans-serif;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--muted);background:var(--glass);padding:8px 16px;border-radius:99px;border:1px solid var(--line);backdrop-filter:blur(10px)}
+.dot{width:10px;height:10px;border-radius:50%;background:#666}
+.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.dot.wait{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.dot.off{background:#ff4d4d;box-shadow:0 0 10px #ff4d4d}
+.spacebg{background:radial-gradient(1200px 700px at 20% 10%,rgba(123,44,255,.25),transparent 60%),radial-gradient(1000px 700px at 90% 90%,rgba(0,200,170,.18),transparent 60%),radial-gradient(900px 600px at 80% 0%,rgba(255,90,110,.15),transparent 60%),#05060f}
+
+/* ---------- landing ---------- */
+#landing{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:24px;text-align:center}
+#landing h1{font-size:clamp(26px,4.2vw,54px);font-weight:900;max-width:1100px;line-height:1.15;letter-spacing:-.5px}
+.grad{background:linear-gradient(90deg,#ffe08a,#ffcf5a 30%,#ff8a5c 60%,#c06bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#landing p{color:var(--muted);font-weight:600}
+.bigchoice{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.bigchoice button{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:26px 30px;min-width:250px;font-size:21px;font-weight:800;backdrop-filter:blur(14px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.bigchoice button span{display:block;font-size:50px;margin-bottom:10px}
+.bigchoice button:hover{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 20px 60px rgba(255,207,90,.25)}
+
+/* ---------- BOARD ---------- */
+#board{position:fixed;inset:0;background:#000;overflow:hidden}
+#bstage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden}
+#bg{position:absolute;inset:0}
+#stars{position:absolute;inset:0}
+.orn{position:absolute;pointer-events:none}
+.orn path,.orn circle{fill:none;stroke:#ffcf5a;stroke-linecap:round}
+.orn .spin{transform-box:fill-box;transform-origin:center;animation:spin 90s linear infinite}
+.orn .spinr{transform-box:fill-box;transform-origin:center;animation:spin 140s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 6s ease-in-out infinite alternate}
+@keyframes draw{to{stroke-dashoffset:0}}
+.btop{position:absolute;left:60px;right:60px;top:34px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+.live{display:flex;align-items:center;gap:12px;font-weight:900;font-size:22px;letter-spacing:3px}
+.live i{width:16px;height:16px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 0 rgba(255,59,92,.8);animation:livep 1.6s infinite}
+@keyframes livep{70%{box-shadow:0 0 0 16px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}
+.btop .sub{color:var(--muted);font-weight:700;font-size:20px;margin-left:18px;letter-spacing:1px}
+#bfs{width:52px;height:52px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-size:22px;margin-left:12px}
+#btitle{position:absolute;left:0;right:0;top:108px;text-align:center;z-index:10}
+#btitle .k{font-size:20px;font-weight:800;letter-spacing:8px;color:var(--gold);opacity:.9}
+#btitle h1{font-size:50px;font-weight:900;letter-spacing:-.5px;margin-top:6px;line-height:1.1}
+#btitle .rule{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:14px}
+#btitle .rule span{height:2px;width:280px;background:linear-gradient(90deg,transparent,var(--gold))}
+#btitle .rule span:last-child{transform:scaleX(-1)}
+#btitle .rule b{width:14px;height:14px;transform:rotate(45deg);border:2px solid var(--gold);box-shadow:0 0 12px var(--gold)}
+#race{position:absolute;left:110px;right:110px;top:300px;height:600px;z-index:10}
+.row{position:absolute;left:0;right:0;height:176px;transition:top 1s cubic-bezier(.65,0,.25,1)}
+.rowin{position:relative;height:100%;display:flex;align-items:center;gap:30px;padding:0 40px 0 26px;border-radius:30px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);overflow:hidden;transition:box-shadow .6s,border-color .6s}
+.rowin::before{content:"";position:absolute;inset:0;background:var(--grow);opacity:.10;pointer-events:none}
+.row.first .rowin{border-color:rgba(255,207,90,.7);box-shadow:0 0 0 1px rgba(255,207,90,.5),0 0 60px rgba(255,207,90,.25),inset 0 0 40px rgba(255,207,90,.08)}
+.rank{flex:none;width:96px;height:110px;display:flex;align-items:center;justify-content:center;position:relative}
+.rank svg{position:absolute;inset:0}
+.rank b{position:relative;font-size:56px;font-weight:900}
+.emb{flex:none;width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;position:relative}
+.emb::before{content:"";position:absolute;inset:0;border-radius:50%;padding:4px;background:var(--grow);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+.emb::after{content:"";position:absolute;inset:10px;border-radius:50%;background:rgba(0,0,0,.45);z-index:-1;box-shadow:0 0 40px var(--gc)}
+.info{flex:1;min-width:0}
+.nmrow{display:flex;align-items:baseline;gap:16px}
+.gname{font-size:44px;font-weight:900;letter-spacing:-.5px}
+.gcount{font-size:18px;color:var(--muted);font-weight:700}
+.track{position:relative;height:30px;margin-top:14px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--grow);box-shadow:0 0 24px var(--gc);transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.4s ease-in-out infinite}
+@keyframes shine{to{transform:translateX(200%)}}
+.chips{display:flex;gap:10px;margin-top:12px}
+.chips span{font-size:16px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+.chips span b{color:var(--ink);font-weight:900;margin-left:4px}
+.score{flex:none;text-align:right;min-width:210px}
+.score b{display:block;font-size:110px;font-weight:900;line-height:.9;background:var(--grow);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px var(--gc))}
+.score span{font-size:18px;color:var(--muted);font-weight:800;letter-spacing:4px}
+.delta{position:absolute;right:250px;top:30px;font-size:54px;font-weight:900;color:#fff;text-shadow:0 0 20px var(--gc);opacity:0;pointer-events:none}
+.delta.go{animation:delta 1.6s ease-out}
+@keyframes delta{0%{opacity:0;transform:translateY(30px) scale(.6)}20%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
+.rowin.hit{animation:hit .9s}
+@keyframes hit{30%{box-shadow:0 0 0 2px var(--gc),0 0 90px var(--gc)}}
+.studentsBtn{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:12;font:800 30px 'Montserrat',sans-serif;color:#120a00;padding:22px 64px;border-radius:24px;
+  background:linear-gradient(90deg,#ffe08a,#ffcf5a,#ff9d4d);box-shadow:0 0 0 1px rgba(255,255,255,.4) inset,0 12px 40px rgba(255,180,70,.45);display:flex;align-items:center;gap:16px;transition:transform .2s}
+.studentsBtn:hover{transform:translateX(-50%) translateY(-3px)}
+.studentsBtn:active{transform:translateX(-50%) scale(.97)}
+.studentsBtn::after{content:"";position:absolute;inset:-6px;border-radius:30px;border:2px solid rgba(255,207,90,.6);animation:ringp 2s ease-out infinite}
+@keyframes ringp{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.12,1.4)}}
+#announce{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+#announce.go{animation:ann 2.8s ease-out}
+@keyframes ann{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#announce .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.4),rgba(0,0,0,.85))}
+#announce .t1{position:relative;font-size:34px;font-weight:800;letter-spacing:10px;color:var(--gold)}
+#announce .t2{position:relative;font-size:130px;font-weight:900;line-height:1;margin:10px 0;background:var(--grow);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px var(--gc))}
+#announce .t3{position:relative;font-size:40px;font-weight:800}
+#announce.go .t2{animation:zoomin .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zoomin{from{transform:scale(.3)}}
+#fx{position:absolute;inset:0;z-index:30;pointer-events:none}
+/* оқушылар */
+#overlay{position:absolute;inset:0;background:rgba(2,3,10,.82);backdrop-filter:blur(8px);z-index:50;display:flex;align-items:center;justify-content:center}
+.obox{width:1760px;height:990px;display:flex;flex-direction:column;background:rgba(18,20,40,.85);border:1px solid rgba(255,255,255,.14);border-radius:32px;padding:30px 40px;box-shadow:0 30px 120px rgba(0,0,0,.6);animation:popin .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes popin{from{transform:translateY(40px) scale(.96);opacity:0}}
+.ohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.ohead h2{font-size:44px;font-weight:900}
+.closeBtn{font:800 26px 'Montserrat',sans-serif;padding:14px 38px;border-radius:18px;background:var(--glass2);border:1px solid rgba(255,255,255,.2)}
+.ocols{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;min-height:0}
+.ocol{border-radius:24px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:18px;overflow:auto;position:relative}
+.ocol::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grow)}
+.ocol h3{font-size:30px;font-weight:900;margin:6px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.ocol h3 span{font-size:18px;color:var(--muted);font-weight:700}
+.st{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);margin-bottom:10px;border:1px solid transparent}
+.st:first-of-type{border-color:rgba(255,207,90,.35)}
+.st .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.st .nm{font-size:21px;font-weight:800;line-height:1.2}
+.st .tot{font-size:36px;font-weight:900;line-height:1}
+.st .tot small{font-size:16px;color:var(--muted)}
+.st .segs{display:flex;gap:4px;margin-top:9px}
+.st .segs i{height:8px;flex:1;border-radius:4px;background:rgba(255,255,255,.08)}
+.st .segs i.on{background:var(--grow)}
+.st .det{display:flex;gap:14px;margin-top:7px;font-size:15px;color:var(--muted);font-weight:700}
+.st .det b{color:var(--ink)}
+.ocol.none::before{background:#555}
+
+/* ---------- TEACHER ---------- */
+body.tmode{background:radial-gradient(600px 500px at 0% 0%,rgba(123,44,255,.3),transparent 60%),radial-gradient(600px 500px at 100% 100%,rgba(0,200,170,.2),transparent 60%),#05060f fixed}
+#teacher{max-width:640px;margin:0 auto;min-height:100%;padding-bottom:40px}
+.thead{position:sticky;top:0;z-index:10;background:rgba(5,6,15,.82);backdrop-filter:blur(14px);padding:12px 12px 10px;border-bottom:1px solid var(--line)}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.trow b{font-size:17px;font-weight:900}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tabs button{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 2px;font-size:12.5px;font-weight:800;line-height:1.15;color:var(--muted)}
+.tabs button.act{background:linear-gradient(90deg,#ffe08a,#ffcf5a,#ff9d4d);color:#120a00;border-color:transparent}
+.pane{padding:14px 12px}
+.hint{color:var(--muted);font-size:14px;font-weight:600;margin-bottom:12px;line-height:1.45}
+.hint b{color:var(--ink)}
+.sec{margin:18px 0 8px;font-weight:900;font-size:19px;display:flex;align-items:center;gap:8px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:13px;margin-bottom:11px;position:relative;overflow:hidden}
+.card.g::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--grow)}
+.card h4{font-size:17px;font-weight:900;margin-bottom:4px}
+.card .members{color:var(--muted);font-size:13px;font-weight:600;margin:0 0 8px;line-height:1.35}
+.desc{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:7px;font-size:14.5px;font-weight:700;line-height:1.3;transition:background .2s,border-color .2s}
+.desc .ck{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:900}
+.desc.on{background:rgba(61,255,154,.12);border-color:rgba(61,255,154,.6)}
+.desc.on .ck{background:var(--ok);border-color:var(--ok);color:#002a14;box-shadow:0 0 12px var(--ok)}
+.ptsline{display:flex;justify-content:space-between;align-items:center}
+.pts{font-family:'Exo 2',sans-serif;font-weight:900;font-size:20px}
+.srow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow .nm{flex:1;font-size:14px;font-weight:600;line-height:1.25}
+.gbtn{width:42px;height:42px;border-radius:12px;background:var(--glass);font-weight:900;font-size:13px;border:1px solid var(--line)}
+.gbtn.on{color:#05060f}
+.pbtn{width:36px;height:34px;border-radius:10px;background:var(--glass);font-size:12px;font-weight:800}
+.pbtn.on{background:#fff;color:#05060f}
+.prow{display:flex;gap:4px;margin-left:6px}
+.hwbtn{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px;font-size:15px;font-weight:700;text-align:left}
+.hwbtn.on{background:rgba(61,255,154,.12);border-color:rgba(61,255,154,.6)}
+.hwbtn .badge{font-family:'Exo 2',sans-serif;font-weight:900;font-size:17px;min-width:50px;text-align:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.08)}
+.hwbtn.on .badge{background:var(--ok);color:#002a14}
+.act-btn{display:block;width:100%;padding:15px;border-radius:16px;font-weight:800;font-size:16px;margin-top:12px;background:var(--glass);border:1px solid var(--line)}
+.act-btn.gold{background:linear-gradient(90deg,#ffe08a,#ffcf5a,#ff9d4d);color:#120a00;border-color:transparent}
+.act-btn.red{border-color:rgba(255,77,77,.5);color:#ff8f8f}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini th,.mini td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+.mini th{color:var(--muted);font-size:12px}
+.mini td.name{text-align:left;font-weight:600}
+.unassigned{color:#ffb36b;font-size:13px;font-weight:700;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section id="landing" class="hidden">
+  <div class="pill"><span>Қазақстан тарихы · 10-«А» · 11.12.2026</span></div>
+  <h1>Дәстүрлі қазақ қоғамының <span class="grad">әлеуметтік жіктелуінің</span> ерекшеліктері</h1>
+  <div class="bigchoice">
+    <button onclick="location.href='topqa.html'"><span>🏕️</span>Топқа бөлу</button>
+    <button onclick="go('board')"><span>🏆</span>Live рейтинг</button>
+    <button onclick="go('teacher')"><span>📱</span>Мұғалім пульті</button>
+  </div>
+  <p>Тақтада: алдымен «Топқа бөлу», содан соң «Live рейтинг» · Телефонда: «Мұғалім пульті»</p>
+</section>
+
+<!-- BOARD -->
+<section id="board" class="hidden">
+ <div id="bstage" class="spacebg">
+  <canvas id="stars" width="1920" height="1080"></canvas>
+  <svg class="orn" id="ornL" style="left:-260px;bottom:-300px;opacity:.22" width="760" height="760" viewBox="-380 -380 760 760"></svg>
+  <svg class="orn" id="ornR" style="right:-220px;top:-260px;opacity:.16" width="640" height="640" viewBox="-380 -380 760 760"></svg>
+  <div class="btop">
+    <div style="display:flex;align-items:center"><div class="live"><i></i>LIVE</div><div class="sub">ҚАЗАҚСТАН ТАРИХЫ · 10-«А»</div></div>
+    <div style="display:flex;align-items:center"><div class="pill"><i class="dot" id="bDot"></i><span id="bStat">Қосылуда…</span></div><button id="bfs" onclick="toggleFS()" title="Толық экран">⛶</button></div>
+  </div>
+  <div id="btitle">
+    <div class="k">ТОПТАР РЕЙТИНГІ</div>
+    <h1>Дәстүрлі қазақ қоғамының <span class="grad">әлеуметтік жіктелуі</span></h1>
+    <div class="rule"><span></span><b></b><span></span></div>
+  </div>
+  <div id="race"></div>
+  <button class="studentsBtn" onclick="openOverlay()"><span style="font-size:38px">👥</span>Оқушылардың баллы</button>
+  <canvas id="fx" width="1920" height="1080"></canvas>
+  <div id="announce"><div class="bg"></div><div class="t1">ЖАҢА КӨШБАСШЫ</div><div class="t2" id="annName"></div><div class="t3">1-орынға шықты! 🏆</div></div>
+  <div id="overlay" class="hidden">
+    <div class="obox">
+      <div class="ohead"><h2>Оқушылардың <span class="grad">жинаған баллы</span></h2><button class="closeBtn" onclick="closeOverlay()">✕ Жабу</button></div>
+      <div class="ocols" id="ocols"></div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TEACHER -->
+<section id="teacher" class="hidden">
+  <div class="thead">
+    <div class="trow"><b>📱 Мұғалім · <span class="grad">10-«А»</span></b><div class="pill"><i class="dot" id="tDot"></i><span id="tStat">…</span></div></div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+  <div class="pane" id="pane"></div>
+</section>
+
+<script>
+/* ================= ДЕРЕКТЕР ================= */
+const STUDENTS = ["Хожиакбар","Озодбек","Насиба","Файзбек","Суфяна","Умиджан","Мансур","Шахина","Хандамир","Райла","Шакжахон","Гаухар","Жасмина","Шамил","Шкурилло","Жасур","Илмира"];
+const short = n => n;
+const GROUPS = [
+  {name:"Ақсүйектер", icon:"👑", color:"var(--g0)", hex:"#c06bff"},
+  {name:"Билер",      icon:"⚖️", color:"var(--g1)", hex:"#22e6b0"},
+  {name:"Батырлар",   icon:"⚔️", color:"var(--g2)", hex:"#ff5a6e"}
+];
+const T1 = ["Сипаттамаларды тарихи тұлғалармен дұрыс сәйкестендіреді",
+            "Тұлғаларды ақсүйектер мен қарасүйектерге дұрыс жіктейді",
+            "Екі топтың ерекшеліктерін салыстырып, қорытынды жасайды"];
+const T2 = ["Тарихи жағдаяттың негізгі мәселесін анықтайды",
+            "Әлеуметтік топтың қоғамдағы қызметін сипаттайды",
+            "Тарихи мәселенің шешімін негіздейді",
+            "Әлеуметтік мәртебенің қалыптасу ерекшелігі туралы тұжырым жасайды"];
+const T3 = ["Тақырыпқа қатысты тарихи терминдерді анықтайды",
+            "Табылған терминдердің мағынасын түсіндіреді"];
+
+/* Синхрондау арнасы (ntfy.sh). Тақта мен телефонда бірдей болуы керек. */
+const TOPIC = "ashyq-sabaq-10a-tarih-k7q2m9x4w";
+const NTFY  = "https://ntfy.sh/" + TOPIC;
+const LS    = "baga10a_state_v1";
+
+const N = STUDENTS.length;
+function emptyState(){
+  return {v:0, g:Array(N).fill(-1), p:Array(N).fill(1), hw:Array(N).fill(0), t1:{},
+          t2:[[0,0,0,0],[0,0,0,0],[0,0,0,0]], t3:[[0,0],[0,0],[0,0]]};
+}
+let S = emptyState();
+
+/* ================= ЕСЕПТЕУ ================= */
+const sum = a => a.reduce((x,y)=>x+y,0);
+function pairKey(i){ return S.g[i] + "-" + S.p[i]; }
+function scoreOf(i){
+  const g=S.g[i];
+  const hw=S.hw[i];
+  if(g<0) return {hw, t1:0, t2:0, t3:0, tot:hw};
+  const t1=sum(S.t1[pairKey(i)]||[0,0,0]), t2=sum(S.t2[g]), t3=sum(S.t3[g]);
+  return {hw,t1,t2,t3,tot:hw+t1+t2+t3};
+}
+function groupScore(g){
+  const r={hw:0,t1:0,t2:0,t3:0,tot:0,n:0};
+  for(let i=0;i<N;i++) if(S.g[i]===g){ const s=scoreOf(i); r.n++; for(const k of ["hw","t1","t2","t3","tot"]) r[k]+=s[k]; }
+  return r;
+}
+function membersOf(g){ const a=[]; for(let i=0;i<N;i++) if(S.g[i]===g) a.push(i); return a; }
+
+/* ================= СИНХРОНДАУ ================= */
+const bc = ("BroadcastChannel" in window) ? new BroadcastChannel(TOPIC) : null;
+function applyRemote(obj){
+  if(!obj || typeof obj.v!=="number" || obj.v<=S.v) return false;
+  const prev = JSON.parse(JSON.stringify(S));
+  S = Object.assign(emptyState(), obj);
+  onState(prev);
+  return true;
+}
+let onState = ()=>{};
+
+async function pullLatest(since){
+  try{
+    const r = await fetch(NTFY + "/json?poll=1&since=" + (since||"all"));
+    const txt = await r.text();
+    const lines = txt.trim().split("\n").filter(Boolean);
+    let best=null;
+    for(const l of lines){ try{ const m=JSON.parse(l); if(m.event==="message"){ const o=JSON.parse(m.message); if(!best||o.v>best.v) best=o; } }catch(e){} }
+    if(best) applyRemote(best);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ================= ТАҚТА ================= */
+function setStat(dotId, statId, cls, text){
+  const d=document.getElementById(dotId); d.className="dot "+cls;
+  document.getElementById(statId).textContent=text;
+}
+const GC=["#c06bff","#22e6b0","#ff5a6e"];
+function fitBoard(){ const s=Math.min(innerWidth/1920, innerHeight/1080); document.getElementById("bstage").style.transform=`translate(-50%,-50%) scale(${s})`; }
+function toggleFS(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} }
+const NSS="http://www.w3.org/2000/svg";
+function svgE(tag,attrs,parent){ const e=document.createElementNS(NSS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); parent.appendChild(e); return e; }
+
+/* қошқар мүйіз розеткасы */
+function buildOrnament(svg){
+  const defs=svgE("defs",{},svg);
+  const f=svgE("filter",{id:svg.id+"gl",x:"-50%",y:"-50%",width:"200%",height:"200%"},defs);
+  svgE("feGaussianBlur",{stdDeviation:"4",result:"b"},f);
+  const m=svgE("feMerge",{},f); svgE("feMergeNode",{in:"b"},m); svgE("feMergeNode",{in:"SourceGraphic"},m);
+  const horn="M0,0 C0,-38 -34,-66 -62,-46 C-84,-30 -66,-2 -46,-14 C-32,-23 -42,-40 -54,-32 M0,0 C0,-38 34,-66 62,-46 C84,-30 66,-2 46,-14 C32,-23 42,-40 54,-32";
+  const g1=svgE("g",{class:"spin",filter:`url(#${svg.id}gl)`},svg);
+  for(let i=0;i<8;i++) svgE("path",{d:horn,transform:`rotate(${i*45}) translate(0,-150)`,"stroke-width":5,class:"draw",style:`animation-delay:${i*.2}s`},g1);
+  svgE("circle",{cx:0,cy:0,r:120,"stroke-width":3},g1);
+  svgE("circle",{cx:0,cy:0,r:250,"stroke-width":2,"stroke-dasharray":"4 14"},g1);
+  const g2=svgE("g",{class:"spinr",filter:`url(#${svg.id}gl)`},svg);
+  for(let i=0;i<12;i++) svgE("path",{d:"M0,-290 l14,-24 l14,24 l-14,24z",transform:`rotate(${i*30})`,"stroke-width":3},g2);
+  for(let i=0;i<4;i++) svgE("path",{d:"M0,-40 C20,-60 20,-90 0,-100 C-20,-90 -20,-60 0,-40Z",transform:`rotate(${i*90})`,"stroke-width":4},g2);
+  svgE("circle",{cx:0,cy:0,r:330,"stroke-width":1.5},g2);
+}
+/* жұлдыздар */
+function starfield(){
+  const cv=document.getElementById("stars"), cx=cv.getContext("2d");
+  const st=[...Array(170)].map(()=>({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*1.8+.3,v:Math.random()*.25+.05,t:Math.random()*6.28,gold:Math.random()<.18}));
+  (function loop(){
+    cx.clearRect(0,0,1920,1080);
+    st.forEach(s=>{ s.y-=s.v; s.t+=.03; if(s.y<-5){s.y=1085;s.x=Math.random()*1920;}
+      const a=.35+.45*Math.sin(s.t); cx.globalAlpha=Math.max(.05,a);
+      cx.fillStyle=s.gold?"#ffcf5a":"#cfd6ff"; cx.beginPath(); cx.arc(s.x,s.y,s.r*(s.gold?1.6:1),0,6.28); cx.fill(); });
+    cx.globalAlpha=1; requestAnimationFrame(loop);
+  })();
+}
+const RANKC=[["#ffe08a","#ff9d4d"],["#e6ecff","#8f97b8"],["#ffb48a","#a8572b"]];
+function rankSVG(r,g){ const [a,b]=RANKC[r]; return `<svg viewBox="0 0 96 110"><defs><linearGradient id="rkgrad${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+  <path d="M48,4 L90,28 L90,82 L48,106 L6,82 L6,28Z" fill="rgba(0,0,0,.35)" stroke="url(#rkgrad${g})" stroke-width="4"/>
+  <path d="M48,16 L80,34 L80,76 L48,94 L16,76 L16,34Z" fill="none" stroke="url(#rkgrad${g})" stroke-width="1.5" opacity=".6"/></svg>`; }
+
+let order=[0,1,2];
+function initBoard(){
+  fitBoard(); addEventListener("resize", fitBoard);
+  buildOrnament(document.getElementById("ornL")); buildOrnament(document.getElementById("ornR")); starfield();
+  document.getElementById("race").innerHTML = GROUPS.map((G,g)=>`
+    <div class="row" id="row${g}" style="top:${g*206}px;--grow:var(--gg${g});--gc:${GC[g]}">
+      <div class="rowin" id="ri${g}">
+        <div class="rank" id="rk${g}"></div>
+        <div class="emb">${G.icon}</div>
+        <div class="info">
+          <div class="nmrow"><div class="gname">${G.name}</div><div class="gcount" id="gn${g}"></div></div>
+          <div class="track"><div class="fill" id="gf${g}"></div></div>
+          <div class="chips"><span>Үй тапс.<b id="gh${g}">0</b></span><span>1-тапс.<b id="g1${g}">0</b></span><span>2-тапс.<b id="g2${g}">0</b></span><span>3-тапс.<b id="g3${g}">0</b></span></div>
+        </div>
+        <div class="score"><b class="num" id="gs${g}">0</b><span>БАЛЛ</span></div>
+        <div class="delta num" id="gd${g}"></div>
+      </div>
+    </div>`).join("");
+  onState = (prev)=>{ renderBoard(prev); };
+  try{ const h=JSON.parse(localStorage.getItem("baga10a_handoff")); if(h && h.v) applyRemote(h); }catch(e){}
+  renderBoard(null);
+
+  if(bc) bc.onmessage = e => applyRemote(e.data);
+  try{
+    const es = new EventSource(NTFY + "/sse");
+    es.onopen = ()=> setStat("bDot","bStat","on","Телефонмен байланыс бар");
+    es.onmessage = e => { try{ const m=JSON.parse(e.data); if(m.event==="message") applyRemote(JSON.parse(m.message)); }catch(err){} };
+    es.onerror = ()=> setStat("bDot","bStat","wait","Қайта қосылуда…");
+  }catch(e){ setStat("bDot","bStat","off","Байланыс жоқ"); }
+  pullLatest("all").then(ok=>{ if(!ok) setStat("bDot","bStat","off","Интернетті тексеріңіз"); });
+  setInterval(()=>pullLatest("10m"), 15000);
+}
+const shown=[0,0,0];
+function countTo(g,to){
+  const el=document.getElementById("gs"+g), from=shown[g]; shown[g]=to;
+  if(from===to){ el.textContent=to; return; }
+  const t0=performance.now(), dur=900;
+  (function step(t){ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3); el.textContent=Math.round(from+(to-from)*e); if(k<1) requestAnimationFrame(step); })(t0);
+}
+let leader=-1;
+function renderBoard(prev){
+  const scores = GROUPS.map((_,g)=>groupScore(g));
+  const maxRef = Math.max(1,...scores.map(s=>s.n))*10;
+  // рейтинг: балл бойынша, тең болса бұрынғы рет сақталады
+  const newOrder=[...order].sort((a,b)=>scores[b].tot-scores[a].tot);
+  newOrder.forEach((g,r)=>{
+    const row=document.getElementById("row"+g);
+    row.style.top=(r*206)+"px"; row.style.zIndex=r===0?3:1;
+    row.classList.toggle("first", r===0 && scores[g].tot>0);
+    document.getElementById("rk"+g).innerHTML=rankSVG(r,g)+`<b class="num" style="background:linear-gradient(${RANKC[r][0]},${RANKC[r][1]});-webkit-background-clip:text;background-clip:text;color:transparent">${r+1}</b>`;
+  });
+  const newLeader = scores[newOrder[0]].tot>0 ? newOrder[0] : -1;
+  scores.forEach((s,g)=>{
+    const old=shown[g];
+    countTo(g,s.tot);
+    document.getElementById("gn"+g).textContent = s.n ? `${s.n} оқушы` : "топ әлі бөлінбеді";
+    ["gh","g1","g2","g3"].forEach((id,k)=>document.getElementById(id+g).textContent=s[["hw","t1","t2","t3"][k]]);
+    document.getElementById("gf"+g).style.width = Math.min(100,s.tot/maxRef*100)+"%";
+    if(prev && prev.v>0 && s.tot!==old){
+      const d=s.tot-old, de=document.getElementById("gd"+g);
+      de.textContent=(d>0?"+":"")+d; de.classList.remove("go"); void de.offsetWidth; de.classList.add("go");
+      const ri=document.getElementById("ri"+g); ri.classList.remove("hit"); void ri.offsetWidth; ri.classList.add("hit");
+      if(d>0) burst(g);
+    }
+  });
+  if(prev && prev.v>0 && newLeader>=0 && newLeader!==leader && leader!==-2) announce(newLeader);
+  leader = newLeader; order=newOrder;
+  if(!document.getElementById("overlay").classList.contains("hidden")) renderTable();
+}
+function announce(g){
+  const a=document.getElementById("announce");
+  a.style.setProperty("--grow",`var(--gg${g})`); a.style.setProperty("--gc",GC[g]);
+  document.getElementById("annName").textContent=GROUPS[g].icon+" "+GROUPS[g].name.toUpperCase();
+  a.classList.remove("go"); void a.offsetWidth; a.classList.add("go");
+  setTimeout(()=>{ for(let k=0;k<3;k++) setTimeout(()=>burst(g,960,540),k*250); },300);
+}
+/* бөлшектер жарылысы */
+let parts=[], frun=false;
+function burst(g,x,y){
+  const row=document.getElementById("row"+g);
+  const ox = x ?? 1560, oy = y ?? (300+parseFloat(row.style.top)+88);
+  const pal=[GC[g],"#ffcf5a",GC[g]];
+  for(let i=0;i<70;i++){ const a=Math.random()*6.28, v=4+Math.random()*11;
+    parts.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,r:1.5+Math.random()*2.5,c:pal[i%3]}); }
+  if(!frun){ frun=true; requestAnimationFrame(tick); }
+  function tick(){
+    const cv=document.getElementById("fx"), cx=cv.getContext("2d"); cx.clearRect(0,0,1920,1080);
+    cx.globalCompositeOperation="lighter";
+    parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vx*=.96; p.vy=p.vy*.96+.08; p.l-=.016;
+      cx.globalAlpha=Math.max(0,p.l); cx.strokeStyle=p.c; cx.lineWidth=p.r; cx.lineCap="round"; cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(p.x-p.vx*2.2,p.y-p.vy*2.2); cx.stroke(); });
+    cx.globalAlpha=1; cx.globalCompositeOperation="source-over";
+    parts=parts.filter(p=>p.l>0);
+    if(parts.length) requestAnimationFrame(tick); else { frun=false; cx.clearRect(0,0,1920,1080); }
+  }
+}
+function openOverlay(){ renderTable(); document.getElementById("overlay").classList.remove("hidden"); }
+function closeOverlay(){ document.getElementById("overlay").classList.add("hidden"); }
+function renderTable(){
+  const segs=s=>{ const a=[]; for(let k=0;k<10;k++) a.push(`<i class="${k<s.tot?"on":""}"></i>`); return a.join(""); };
+  const cols=[0,1,2]; if(S.g.some(x=>x<0)) cols.push(-1);
+  document.getElementById("ocols").style.gridTemplateColumns=`repeat(${cols.length},1fr)`;
+  document.getElementById("ocols").innerHTML = cols.map(g=>{
+    const m=[...Array(N).keys()].filter(i=>S.g[i]===g).map(i=>({i,s:scoreOf(i)})).sort((a,b)=>b.s.tot-a.s.tot||a.i-b.i);
+    const head = g<0 ? `<h3>Топсыз <span>${m.length}</span></h3>` : `<h3>${GROUPS[g].icon} ${GROUPS[g].name} <span>${m.length} оқушы</span></h3>`;
+    return `<div class="ocol ${g<0?"none":""}" style="--grow:${g<0?"#666":`var(--gg${g})`}">${head}`+
+      m.map(({i,s})=>`<div class="st"><div class="top"><div class="nm">${STUDENTS[i]}</div><div class="tot num">${s.tot}<small>/10</small></div></div>
+        <div class="segs">${segs(s)}</div>
+        <div class="det"><span>Үй <b>${s.hw}</b></span><span>1-т <b>${s.t1}</b></span><span>2-т <b>${s.t2}</b></span><span>3-т <b>${s.t3}</b></span></div></div>`).join("")+`</div>`;
+  }).join("");
+}
+
+/* ================= МҰҒАЛІМ ================= */
+const TABS = [["setup","Топтар"],["hw","Үй<br>тапс."],["t1","1-<br>тапс."],["t2","2-<br>тапс."],["t3","3-<br>тапс."],["sum","Кесте"]];
+let tab="setup";
+function initTeacher(){
+  try{ const saved=JSON.parse(localStorage.getItem(LS)); if(saved && saved.v) S=Object.assign(emptyState(),saved); }catch(e){}
+  onState = (prev)=>{ saveLocal(); if(tab==="setup" && prev && prev.g.every(x=>x<0) && S.g.some(x=>x>=0)){ setTab("hw"); } else renderPane(); };
+  if(S.g.every(x=>x<0)) tab="setup"; else tab = localStorage.getItem(LS+"_tab") || "hw";
+  renderTabs(); renderPane();
+  // телефон қайта ашылса, соңғы күйді интернеттен алу
+  pullLatest("all").then(ok=>{
+    setStat("tDot","tStat", ok?"on":"off", ok?"Тақтаға қосулы":"Интернет жоқ");
+  });
+  if(bc) bc.onmessage = e => applyRemote(e.data);
+  try{
+    const es=new EventSource(NTFY + "/sse");
+    es.onmessage = e => { try{ const m=JSON.parse(e.data); if(m.event==="message") applyRemote(JSON.parse(m.message)); }catch(err){} };
+  }catch(e){}
+  setInterval(()=>pullLatest("10m"), 20000);
+}
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l])=>`<button class="${k===tab?"act":""}" onclick="setTab('${k}')">${l}</button>`).join("");
+}
+function setTab(k){ tab=k; try{localStorage.setItem(LS+"_tab",k)}catch(e){} renderTabs(); renderPane(); window.scrollTo(0,0); }
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+
+let pubT=null, pubBusy=false, pubAgain=false;
+function commit(){
+  S.v = Date.now();
+  saveLocal(); renderPane();
+  if(bc) bc.postMessage(JSON.parse(JSON.stringify(S)));
+  setStat("tDot","tStat","wait","Жіберілуде…");
+  clearTimeout(pubT); pubT=setTimeout(publish, 350);
+}
+async function publish(){
+  if(pubBusy){ pubAgain=true; return; }
+  pubBusy=true;
+  try{
+    const r = await fetch(NTFY, {method:"POST", body: JSON.stringify(S)});
+    if(!r.ok) throw new Error(r.status);
+    setStat("tDot","tStat","on","Тақтаға жіберілді ✓");
+  }catch(e){
+    setStat("tDot","tStat","off","Жіберілмеді · қайталау…");
+    setTimeout(publish, 3000);
+  }
+  pubBusy=false;
+  if(pubAgain){ pubAgain=false; publish(); }
+}
+
+function autoPairs(){
+  for(let g=0;g<3;g++){
+    const m=membersOf(g);
+    m.forEach((i,k)=>{ let p=Math.floor(k/2)+1; if(m.length%2===1 && k===m.length-1 && m.length>1) p=Math.floor((k-1)/2)+1; S.p[i]=p; });
+  }
+}
+function setGroup(i,g){ S.g[i] = (S.g[i]===g) ? -1 : g; autoPairs(); commit(); }
+function setPair(i,p){ S.p[i]=p; commit(); }
+function randomGroups(){
+  if(!confirm("Оқушыларды 3 топқа кездейсоқ бөлу керек пе?")) return;
+  const idx=[...Array(N).keys()].sort(()=>Math.random()-.5);
+  idx.forEach((i,k)=>S.g[i]=k%3); autoPairs(); commit();
+}
+function toggleHW(i){ S.hw[i]=S.hw[i]?0:1; commit(); }
+function toggleT1(key,d){ const a=S.t1[key]||[0,0,0]; a[d]=a[d]?0:1; S.t1[key]=a; commit(); }
+function toggleT2(g,d){ S.t2[g][d]=S.t2[g][d]?0:1; commit(); }
+function toggleT3(g,d){ S.t3[g][d]=S.t3[g][d]?0:1; commit(); }
+function resetAll(){
+  if(!confirm("Барлық баллдар мен топтар өшіріледі. Жалғастыру керек пе?")) return;
+  const v=S.v; S=emptyState(); S.v=v; tab="setup"; renderTabs(); commit();
+}
+function resetScores(){
+  if(!confirm("Топтар сақталады, тек баллдар нөлге түседі. Жалғастыру керек пе?")) return;
+  const g=S.g.slice(), p=S.p.slice(), v=S.v; S=emptyState(); S.g=g; S.p=p; S.v=v; commit();
+}
+function exportCSV(){
+  const head=["№","Оқушы","Топ","Үй тапсырмасы (1)","1-тапсырма (3)","2-тапсырма (4)","3-тапсырма (2)","Барлығы (10)"];
+  const rows=[head];
+  for(let i=0;i<N;i++){ const s=scoreOf(i); rows.push([i+1,STUDENTS[i],S.g[i]<0?"":GROUPS[S.g[i]].name,s.hw,s.t1,s.t2,s.t3,s.tot]); }
+  rows.push([]);
+  GROUPS.forEach((G,g)=>{ const s=groupScore(g); rows.push(["",G.name+" (топ)",s.n+" оқушы",s.hw,s.t1,s.t2,s.t3,s.tot]); });
+  const csv="﻿"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="10A_bagalau_11-12-2026.csv"; a.click();
+}
+
+const descBtn = (on,label,fn)=>`<button class="desc ${on?"on":""}" onclick="${fn}"><span class="ck">${on?"✓":""}</span><span>${label}</span></button>`;
+const secHead = g => `<div class="sec" style="margin-top:4px;color:${GROUPS[g].hex}">${GROUPS[g].icon} ${GROUPS[g].name}</div>`;
+const unassignedNote = () => { const n=S.g.filter(x=>x<0).length; return n?`<div class="unassigned">⚠ ${n} оқушы топқа бөлінбеген («Топтар» бөлімі)</div>`:""; };
+
+function renderPane(){
+  const P=document.getElementById("pane"); let h="";
+  if(tab==="setup"){
+    if(S.g.some(x=>x>=0)) h+=`<div class="hint" style="color:var(--ok)">✓ Топтар «Құтты шаңырақтан» келді. Тек түзету керек болса ғана өзгертіңіз.</div>`;
+    else h+=`<div class="hint" style="color:var(--gold)">Топтар тақтадағы «Құтты шаңырақ» арқылы бөлінгенде осында өзі түседі. Күте тұрыңыз немесе қолмен белгілеңіз.</div>`;
+    h+=`<div class="hint">Әр оқушыға тобын белгілеңіз (А – Ақсүйектер, Би – Билер, Ба – Батырлар). Ж1/Ж2/Ж3 – 1-тапсырмадағы жұп нөмірі (топ ішінде, автоматты қойылады, қажет болса өзгертіңіз).</div>`;
+    h+=`<button class="act-btn" onclick="randomGroups()">🎲 Кездейсоқ бөлу</button>`;
+    h+=`<div style="margin-top:10px">`;
+    for(let i=0;i<N;i++){
+      const g=S.g[i];
+      h+=`<div class="srow"><div class="nm">${i+1}. ${STUDENTS[i]}</div>`+
+        ["А","Би","Ба"].map((l,k)=>`<button class="gbtn ${g===k?"on":""}" style="${g===k?`background:var(--gg${k})`:""}" onclick="setGroup(${i},${k})">${l}</button>`).join("")+`</div>`;
+      if(g>=0){
+        h+=`<div class="srow" style="border:0;padding:0 0 8px;justify-content:flex-end"><span style="color:var(--muted);font-size:12px">жұп:</span><div class="prow">`+
+          [1,2,3,4].map(p=>`<button class="pbtn ${S.p[i]===p?"on":""}" onclick="setPair(${i},${p})">Ж${p}</button>`).join("")+`</div></div>`;
+      }
+    }
+    h+=`</div><button class="act-btn gold" onclick="setTab('hw')">Дайын → Үй тапсырмасына</button>`;
+  }
+  else if(tab==="hw"){
+    h+=`<div class="hint"><b>«Ашық микрофон»</b> · Дескриптор: сұрақтарға жауап береді – 1 балл. Жауап берген оқушыны басыңыз.</div>`;
+    const order=[0,1,2,-1];
+    order.forEach(g=>{
+      const m = g<0 ? [...Array(N).keys()].filter(i=>S.g[i]<0) : membersOf(g);
+      if(!m.length) return;
+      h+= g<0 ? `<div class="sec">Топсыз</div>` : secHead(g);
+      m.forEach(i=>{ h+=`<button class="hwbtn ${S.hw[i]?"on":""}" onclick="toggleHW(${i})"><span>${STUDENTS[i]}</span><span class="badge">${S.hw[i]?"+1":"0"}</span></button>`; });
+    });
+  }
+  else if(tab==="t1"){
+    h+=`<div class="hint"><b>1-тапсырма · «Тарихи квест: Әлеуметтік карта»</b> (жұптық, 3 балл). Балл жұптың екі мүшесіне де қойылады.</div>`+unassignedNote();
+    for(let g=0;g<3;g++){
+      const m=membersOf(g); if(!m.length) continue;
+      h+=secHead(g);
+      const pairs=[...new Set(m.map(i=>S.p[i]))].sort();
+      pairs.forEach(p=>{
+        const key=g+"-"+p, a=S.t1[key]||[0,0,0], mem=m.filter(i=>S.p[i]===p);
+        h+=`<div class="card g" style="--grow:var(--gg${g})"><div class="ptsline"><h4>${p}-жұп</h4><span class="pts">${sum(a)} / 3</span></div><div class="members">${mem.map(i=>short(STUDENTS[i])).join(" · ")}</div>`+
+           T1.map((t,d)=>descBtn(a[d],t,`toggleT1('${key}',${d})`)).join("")+`</div>`;
+      });
+    }
+  }
+  else if(tab==="t2"){
+    h+=`<div class="hint"><b>2-тапсырма · «Тарихи жағдаят: Ел басына күн туды»</b> (топтық, 4 балл). Балл топтың әр мүшесіне қойылады.</div>`+unassignedNote();
+    for(let g=0;g<3;g++){
+      h+=`<div class="card g" style="--grow:var(--gg${g})">${secHead(g)}<div class="ptsline"><div class="members" style="margin:0">${membersOf(g).length} оқушы</div><span class="pts">${sum(S.t2[g])} / 4</span></div>`+
+        T2.map((t,d)=>descBtn(S.t2[g][d],t,`toggleT2(${g},${d})`)).join("")+`</div>`;
+    }
+  }
+  else if(tab==="t3"){
+    h+=`<div class="hint"><b>3-тапсырма · «Тарихи сөздер додасы»</b> (топтық, 2 балл). Балл топтың әр мүшесіне қойылады.</div>`+unassignedNote();
+    for(let g=0;g<3;g++){
+      h+=`<div class="card g" style="--grow:var(--gg${g})">${secHead(g)}<div class="ptsline"><div class="members" style="margin:0">${membersOf(g).length} оқушы</div><span class="pts">${sum(S.t3[g])} / 2</span></div>`+
+        T3.map((t,d)=>descBtn(S.t3[g][d],t,`toggleT3(${g},${d})`)).join("")+`</div>`;
+    }
+  }
+  else if(tab==="sum"){
+    h+=`<div class="card"><table class="mini"><tr><th>Топ</th><th>Үй</th><th>1</th><th>2</th><th>3</th><th>Бар.</th></tr>`+
+      GROUPS.map((G,g)=>{const s=groupScore(g);return `<tr><td class="name" style="color:${G.color};font-weight:800">${G.name}</td><td>${s.hw}</td><td>${s.t1}</td><td>${s.t2}</td><td>${s.t3}</td><td><b>${s.tot}</b></td></tr>`}).join("")+`</table></div>`;
+    h+=`<div class="card"><table class="mini"><tr><th style="text-align:left">Оқушы</th><th>Үй</th><th>1</th><th>2</th><th>3</th><th>Бар.</th></tr>`;
+    for(let i=0;i<N;i++){ const s=scoreOf(i), g=S.g[i];
+      h+=`<tr><td class="name"><span class="sw" style="background:${g<0?"#555":GROUPS[g].color};width:9px;height:9px"></span> ${short(STUDENTS[i])}</td><td>${s.hw}</td><td>${s.t1}</td><td>${s.t2}</td><td>${s.t3}</td><td><b style="color:var(--gold)">${s.tot}</b></td></tr>`; }
+    h+=`</table></div>`;
+    h+=`<button class="act-btn gold" onclick="exportCSV()">⬇ Excel-ге жүктеу</button>`;
+    h+=`<button class="act-btn" onclick="publish()">↻ Тақтаға қайта жіберу</button>`;
+    h+=`<button class="act-btn red" onclick="resetScores()">Баллдарды нөлдеу (топтар қалады)</button>`;
+    h+=`<button class="act-btn red" onclick="resetAll()">Бәрін өшіру</button>`;
+  }
+  P.innerHTML=h;
+}
+
+/* ================= ІСКЕ ҚОСУ ================= */
+function go(mode){ location.hash=mode; start(); }
+function start(){
+  const m=location.hash.replace("#","");
+  ["landing","board","teacher"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.body.className = m==="teacher" ? "tmode" : (m==="board" ? "" : "spacebg");
+  if(m==="board"){ document.getElementById("board").classList.remove("hidden"); if(!window._b){window._b=1; initBoard();} }
+  else if(m==="teacher"){ document.getElementById("teacher").classList.remove("hidden"); if(!window._t){window._t=1; initTeacher();} }
+  else document.getElementById("landing").classList.remove("hidden");
+}
+window.addEventListener("hashchange", start);
+start();
+</script>
+</body>
+</html>

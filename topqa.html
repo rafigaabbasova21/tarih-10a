@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Құтты шаңырақ — Топқа бөлу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#120806;font-family:'Nunito','Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:#000}
+.scene{position:absolute;inset:0}
+svg{display:block}
+
+/* ============ СЫРТҚЫ КӨРІНІС ============ */
+#outside .world{position:absolute;inset:0;transform-origin:960px 752px}
+#outside.zoom .world{transition:transform 1.9s cubic-bezier(.6,0,.9,.35);transform:scale(10)}
+.sunrays{transform-box:fill-box;transform-origin:center;animation:spin 50s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sunpulse{transform-box:fill-box;transform-origin:center;animation:pulse 4s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+.cloud{animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-600px)}to{transform:translateX(2500px)}}
+.blade{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.flower{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite alternate}
+.smoke{transform-box:fill-box;transform-origin:center;animation:smoke 7s ease-out infinite;opacity:0}
+@keyframes smoke{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:.55}100%{transform:translate(90px,-300px) scale(2.6);opacity:0}}
+.bird{animation:fly linear infinite}
+@keyframes fly{from{transform:translate(-150px,0)}to{transform:translate(2200px,-140px)}}
+.wing{transform-box:fill-box;transform-origin:center;animation:flap .35s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleY(-.5)}}
+.butterfly{animation:flutter 9s ease-in-out infinite}
+@keyframes flutter{0%{transform:translate(0,0)}25%{transform:translate(80px,-50px)}50%{transform:translate(160px,10px)}75%{transform:translate(60px,40px)}100%{transform:translate(0,0)}}
+.bwing{transform-box:fill-box;transform-origin:50% 50%;animation:bflap .18s ease-in-out infinite alternate}
+@keyframes bflap{to{transform:scaleX(.2)}}
+.door-l{transform-box:fill-box;transform-origin:left center;transition:transform 1s cubic-bezier(.5,0,.3,1)}
+.door-r{transform-box:fill-box;transform-origin:right center;transition:transform 1s cubic-bezier(.5,0,.3,1)}
+#outside.open .door-l,#outside.open .door-r{transform:scaleX(.06)}
+.doorglow{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.75}to{opacity:1}}
+#doorG{cursor:pointer}
+#doorRing{opacity:0;transition:opacity .6s}
+#doorRing.on{opacity:1}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(.8);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.horse-tail{transform-box:fill-box;transform-origin:0% 0%;animation:tail 1.4s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.horse-head{transform-box:fill-box;transform-origin:80% 90%;animation:graze 5s ease-in-out infinite}
+@keyframes graze{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(28deg)}}
+
+#introCard{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:1380px;padding:30px 60px 34px;text-align:center;
+  background:linear-gradient(180deg,rgba(92,28,14,.9),rgba(58,16,8,.9));border:5px solid #f4c542;border-radius:34px;
+  box-shadow:0 0 0 6px rgba(122,40,20,.85),0 25px 60px rgba(0,0,0,.45),inset 0 0 40px rgba(244,197,66,.18);
+  color:#fff8e7;font-size:48px;font-weight:900;line-height:1.32;transition:opacity .6s,transform .6s;z-index:5}
+#introCard::before,#introCard::after{content:"";position:absolute;top:50%;width:70px;height:70px;margin-top:-35px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 90 C20 70 10 45 25 25 C35 12 55 15 55 32 C55 45 40 47 38 38 M50 90 C80 70 90 45 75 25 C65 12 45 15 45 32 C45 45 60 47 62 38' fill='none' stroke='%23f4c542' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+#introCard::before{left:-38px;transform:rotate(-90deg)}
+#introCard::after{right:-38px;transform:rotate(90deg)}
+#introCard.hide{opacity:0;transform:translateX(-50%) translateY(-40px)}
+.ch{opacity:0;transition:opacity .25s,text-shadow .6s}
+.ch.on{opacity:1}
+.hl-bi{color:#6ff0b8;text-shadow:0 0 18px rgba(111,240,184,.6)}
+.hl-aks{color:#dda6ff;text-shadow:0 0 18px rgba(221,166,255,.6)}
+.hl-bat{color:#ff8a7a;text-shadow:0 0 18px rgba(255,138,122,.6)}
+.hl-gold{color:#ffd65a;text-shadow:0 0 20px rgba(255,214,90,.7)}
+#enterBtn{margin-top:18px;font:900 38px 'Nunito',sans-serif;color:#4a1708;padding:14px 56px;border-radius:60px;border:4px solid #fff3c4;cursor:pointer;
+  background:linear-gradient(180deg,#ffe48a,#f2b632);box-shadow:0 8px 0 #a86d10,0 14px 30px rgba(0,0,0,.4);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .5s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#enterBtn.on{opacity:1;transform:scale(1);pointer-events:auto;animation:btnpulse 1.6s ease-in-out .6s infinite}
+#enterBtn:active{transform:translateY(5px);box-shadow:0 3px 0 #a86d10}
+@keyframes btnpulse{0%,100%{box-shadow:0 8px 0 #a86d10,0 0 0 0 rgba(255,214,90,.7)}50%{box-shadow:0 8px 0 #a86d10,0 0 0 22px rgba(255,214,90,0)}}
+
+#whiteout{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#fff8e0,#ffc768 60%,#f08a24);opacity:0;pointer-events:none;transition:opacity .8s;z-index:300}
+
+/* ============ ІШКІ КӨРІНІС ============ */
+#inside{opacity:0;pointer-events:none;transition:opacity 1s}
+#inside.show{opacity:1;pointer-events:auto}
+#inside .room{position:absolute;inset:0;transform:scale(1.35);transform-origin:960px 560px;transition:transform 2.4s cubic-bezier(.15,.8,.2,1)}
+#inside.show .room{transform:scale(1)}
+.beam{animation:beam 5s ease-in-out infinite alternate}
+@keyframes beam{from{opacity:.55}to{opacity:1}}
+.dust{animation:dust linear infinite}
+@keyframes dust{0%{transform:translate(0,0);opacity:0}20%{opacity:.9}100%{transform:translate(30px,-160px);opacity:0}}
+.steam{transform-box:fill-box;transform-origin:center bottom;animation:steam 3s ease-out infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(0) scaleY(.6);opacity:0}30%{opacity:.7}100%{transform:translateY(-40px) scaleY(1.3);opacity:0}}
+.lamp{animation:flick 2.2s ease-in-out infinite alternate}
+@keyframes flick{0%{opacity:.75}50%{opacity:1}100%{opacity:.85}}
+
+.banner{position:absolute;z-index:30;color:#fff;font-weight:900;text-align:center;border:4px solid #f4c542;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 18px rgba(255,255,255,.15);transition:transform .3s}
+.banner .ico{font-size:46px;line-height:1.1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.banner .ttl{font-size:36px;letter-spacing:1px;text-shadow:0 3px 6px rgba(0,0,0,.45)}
+.banner .cnt{font-size:24px;font-weight:800;opacity:.95;margin-top:2px;background:rgba(0,0,0,.25);border-radius:20px;padding:2px 14px;display:inline-block}
+.banner.side{width:220px;padding:16px 10px 30px;border-radius:16px 16px 50% 50%/16px 16px 34px 34px;top:200px}
+.banner.side::before{content:"";position:absolute;left:50%;top:-34px;width:4px;height:30px;margin-left:-2px;background:#f4c542}
+#bn-bi{left:20px} #bn-bat{right:20px}
+#bn-aks{left:50%;top:96px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:8px 34px;border-radius:40px}
+#bn-aks .ttl{font-size:38px}
+#bn-aks::before,#bn-aks::after{content:"";position:absolute;top:-100px;width:4px;height:96px;background:#f4c542}
+#bn-aks::before{left:40px} #bn-aks::after{right:40px}
+.banner.bump{animation:bump .6s}
+#bn-aks.bump{animation:bumpc .6s}
+@keyframes bump{30%{transform:scale(1.15) rotate(-3deg)}60%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes bumpc{30%{transform:translateX(-50%) scale(1.15)}60%{transform:translateX(-50%) scale(.97)}100%{transform:translateX(-50%) scale(1)}}
+
+.person{position:absolute;width:120px;height:160px;left:960px;top:1400px;transform:translate(-50%,-100%) scale(1);
+  transition:left 1.25s cubic-bezier(.45,.05,.3,1),top 1.25s cubic-bezier(.45,.05,.3,1),transform 1.25s cubic-bezier(.45,.05,.3,1)}
+.person .fig{width:120px;height:160px;transition:filter .3s}
+.person .fig svg{width:120px;height:160px;overflow:visible;filter:drop-shadow(0 6px 5px rgba(0,0,0,.4))}
+.person.walk .fig{animation:bob .3s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+.person .tag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px) scale(0);transition:transform .45s cubic-bezier(.3,1.7,.5,1);
+  white-space:nowrap;padding:3px 14px;border-radius:16px;font-weight:900;font-size:19px;color:#fff;border:2px solid #f4c542;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.person .nm{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px);white-space:nowrap;font-weight:900;font-size:21px;color:#fff;
+  text-shadow:0 2px 3px #000,0 0 8px rgba(0,0,0,.8);opacity:0;transition:opacity .45s}
+.person.seated .tag{transform:translate(-50%,-4px) scale(1)}
+.person.seated .nm{opacity:1}
+.person.seated .fig{animation:breathe 3s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:translateY(-2px) scaleY(1.015)}}
+.fig.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{filter:brightness(6) saturate(0);transform:scale(1.25)}40%{transform:scale(.95)}100%{filter:brightness(1);transform:scale(1)}}
+
+#reveal{position:absolute;inset:0;z-index:50;opacity:0;pointer-events:none;transition:opacity .5s;
+  background:radial-gradient(ellipse 560px 460px at 960px 650px,rgba(255,215,130,.28),rgba(12,4,2,.88) 72%)}
+#reveal.show{opacity:1;pointer-events:auto}
+#rays{position:absolute;left:960px;top:640px;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;opacity:0;transition:opacity .6s;
+  background:repeating-conic-gradient(from 0deg,var(--rc,#ffd65a) 0deg 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%);animation:spin 18s linear infinite}
+#rays.on{opacity:.55}
+#rName{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:56px;font-weight:900;color:#ffe9a8;text-shadow:0 4px 12px rgba(0,0,0,.7)}
+#roll{position:absolute;left:50%;top:128px;transform:translateX(-50%);min-width:680px;text-align:center;font-size:100px;font-weight:900;color:#fff;
+  padding:4px 60px 10px;border-radius:34px;border:6px solid #f4c542;background:#2a1208;text-shadow:0 5px 10px rgba(0,0,0,.5);box-shadow:0 0 0 8px rgba(0,0,0,.25),0 20px 50px rgba(0,0,0,.5)}
+#roll.final{animation:boom .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boom{0%{transform:translateX(-50%) scale(.4)}100%{transform:translateX(-50%) scale(1)}}
+#rMsg{position:absolute;left:0;right:0;top:962px;text-align:center;font-size:46px;font-weight:900;color:#fff;text-shadow:0 4px 12px rgba(0,0,0,.8);opacity:0;transform:translateY(20px);transition:all .5s}
+#rMsg.on{opacity:1;transform:none}
+
+#namebar{position:absolute;left:24px;right:24px;bottom:14px;max-height:222px;overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:10px;padding:14px 16px;
+  background:linear-gradient(180deg,rgba(60,18,8,.88),rgba(35,10,4,.92));border:4px solid #f4c542;border-radius:26px;z-index:40;transition:opacity .4s,transform .5s;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+#namebar.dim{opacity:0;transform:translateY(60%);pointer-events:none}
+#namebar.hidden{transform:translateY(130%)}
+#namebar::-webkit-scrollbar{width:12px}#namebar::-webkit-scrollbar-thumb{background:#f4c542;border-radius:8px}
+.chip{font:900 26px 'Nunito',sans-serif;padding:9px 24px;border-radius:40px;cursor:pointer;color:#4a1c0c;border:3px solid #c9973a;
+  background:linear-gradient(180deg,#fffaf0,#f1dbad);box-shadow:0 5px 0 #a8752a;transition:transform .15s,box-shadow .15s,opacity .3s}
+.chip:hover{transform:translateY(-3px) scale(1.05)}
+.chip:active{transform:translateY(4px);box-shadow:0 1px 0 #a8752a}
+.chip.small{font-size:22px;padding:7px 18px}
+.chip.done{cursor:default;color:#fff;border-color:#f4c542;box-shadow:none;opacity:.8;transform:none}
+.chip.done::after{content:" · " attr(data-r);font-size:.75em;opacity:.95}
+.chip.pending{animation:chipgo .5s forwards}
+@keyframes chipgo{to{transform:scale(.8);opacity:.4}}
+
+.ctrls{position:absolute;top:18px;right:20px;display:flex;gap:12px;z-index:60}
+.ctrls.left{right:auto;left:20px;align-items:center}
+.cbtn{width:66px;height:66px;border-radius:50%;border:3px solid #f4c542;background:rgba(40,12,5,.8);color:#fff;font-size:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s}
+.cbtn:hover{transform:scale(1.1)}
+.cbtn.wide{width:auto;padding:0 22px;border-radius:40px;font:900 24px 'Nunito',sans-serif;gap:8px}
+#counter{font:900 26px 'Nunito',sans-serif;color:#ffe9a8;background:rgba(40,12,5,.8);border:3px solid #f4c542;border-radius:40px;padding:12px 22px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+
+#confetti{position:absolute;inset:0;z-index:250;pointer-events:none}
+
+.modal{position:absolute;inset:0;z-index:400;background:rgba(10,3,1,.75);display:none;align-items:center;justify-content:center}
+.modal.show{display:flex;animation:fadein .35s}
+@keyframes fadein{from{opacity:0}}
+.mbox{background:linear-gradient(180deg,#fff9ec,#f4e3c0);border:6px solid #f4c542;border-radius:30px;padding:36px 44px;box-shadow:0 0 0 8px #7a2814,0 30px 80px rgba(0,0,0,.6);color:#4a1c0c;animation:popin .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes popin{from{transform:scale(.7)}}
+.mbox h2{font-size:46px;font-weight:900;text-align:center;margin-bottom:18px;color:#7a2814}
+.mbox p{font-size:24px;font-weight:700;margin-bottom:12px}
+#namesTa{width:760px;height:440px;font:800 26px 'Nunito',sans-serif;padding:16px;border-radius:16px;border:3px solid #c9973a;background:#fff;color:#3a1406;resize:none;user-select:text;-webkit-user-select:text}
+.mrow{display:flex;gap:16px;justify-content:center;margin-top:20px}
+.mbtn{font:900 28px 'Nunito',sans-serif;padding:12px 36px;border-radius:40px;border:3px solid #fff3c4;cursor:pointer;color:#4a1708;background:linear-gradient(180deg,#ffe48a,#f2b632);box-shadow:0 6px 0 #a86d10}
+.mbtn.gray{background:linear-gradient(180deg,#eee,#c9c2b4);box-shadow:0 6px 0 #8d8577}
+.mbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a86d10}
+.cols{display:flex;gap:24px}
+.col{width:440px;border-radius:22px;padding:18px 20px 22px;color:#fff;border:4px solid #f4c542;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.col h3{font-size:38px;font-weight:900;text-align:center;margin-bottom:10px;text-shadow:0 3px 6px rgba(0,0,0,.35)}
+.col ol{font-size:28px;font-weight:800;padding-left:44px;max-height:520px;overflow:auto}
+.col li{padding:3px 0}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ===================== СЫРТҚЫ КӨРІНІС ===================== -->
+  <div id="outside" class="scene">
+    <div class="world">
+      <svg id="outSvg" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3f9ee8"/><stop offset=".55" stop-color="#a9dcff"/><stop offset="1" stop-color="#ffe6b8"/>
+          </linearGradient>
+          <radialGradient id="sunGlow"><stop offset="0" stop-color="#fff7c2" stop-opacity="1"/><stop offset=".35" stop-color="#ffe066" stop-opacity=".7"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+          <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f9cc4"/><stop offset="1" stop-color="#a9bfdc"/></linearGradient>
+          <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e7fa8"/><stop offset="1" stop-color="#8aa6c6"/></linearGradient>
+          <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd06a"/><stop offset="1" stop-color="#5aa845"/></linearGradient>
+          <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc04e"/><stop offset="1" stop-color="#3f8f33"/></linearGradient>
+          <linearGradient id="felt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8cbb5"/><stop offset=".35" stop-color="#fbf5ea"/><stop offset=".65" stop-color="#f6eee0"/><stop offset="1" stop-color="#cbbca3"/></linearGradient>
+          <linearGradient id="feltDome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4c6ae"/><stop offset=".4" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f3eadb"/><stop offset="1" stop-color="#c4b399"/></linearGradient>
+          <radialGradient id="doorLight" cx=".5" cy=".7" r=".8"><stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ffc85a"/><stop offset="1" stop-color="#e0761c"/></radialGradient>
+          <linearGradient id="doorWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9963a"/><stop offset="1" stop-color="#b8611d"/></linearGradient>
+          <clipPath id="mclip"><polygon id="mpoly" points="0,600 120,450 200,480 340,380 460,440 560,300 700,430 820,350 960,440 1080,330 1200,410 1320,270 1460,420 1580,340 1720,450 1830,380 1920,420 1920,720 0,720"/></clipPath>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#sky)"/>
+        <!-- күн -->
+        <g transform="translate(1560,210)">
+          <circle r="260" fill="url(#sunGlow)" class="sunpulse"/>
+          <g class="sunrays" id="sunrays"></g>
+          <circle r="78" fill="#ffd43b"/><circle r="64" fill="#ffe680"/>
+        </g>
+        <!-- бұлттар -->
+        <g id="clouds"></g>
+        <!-- құстар -->
+        <g id="birds"></g>
+        <!-- таулар -->
+        <use href="#mpoly" fill="url(#mtnFar)"/>
+        <polygon points="0,600 120,450 200,480 340,380 460,440 560,300 700,430 820,350 960,440 1080,330 1200,410 1320,270 1460,420 1580,340 1720,450 1830,380 1920,420 1920,720 0,720" fill="url(#mtnFar)"/>
+        <g clip-path="url(#mclip)" fill="#ffffff" id="snow"></g>
+        <path d="M0,640 L140,560 260,600 400,520 540,590 680,530 820,600 980,520 1120,590 1260,510 1420,590 1560,530 1720,600 1840,560 1920,590 L1920,760 L0,760Z" fill="url(#mtnNear)" opacity=".85"/>
+        <!-- төбелер -->
+        <path d="M0,690 Q260,600 560,660 T1180,650 T1920,630 L1920,1080 L0,1080Z" fill="url(#hill1)"/>
+        <path d="M0,800 Q420,700 900,770 T1920,740 L1920,1080 L0,1080Z" fill="url(#hill2)"/>
+        <!-- алыстағы киіз үйлер -->
+        <g opacity=".9">
+          <g transform="translate(300,690) scale(.28)"><path d="M-260,0 L-260,-180 C-240,-300 -120,-360 -60,-370 L60,-370 C120,-360 240,-300 260,-180 L260,0Z" fill="#f4ecdd"/><rect x="-260" y="-190" width="520" height="22" fill="#b3262e"/><rect x="-45" y="-140" width="90" height="140" fill="#c46a22"/></g>
+          <g transform="translate(1660,675) scale(.22)"><path d="M-260,0 L-260,-180 C-240,-300 -120,-360 -60,-370 L60,-370 C120,-360 240,-300 260,-180 L260,0Z" fill="#f4ecdd"/><rect x="-260" y="-190" width="520" height="22" fill="#1f5fa8"/><rect x="-45" y="-140" width="90" height="140" fill="#c46a22"/></g>
+        </g>
+        <!-- жылқы -->
+        <g transform="translate(1440,820)">
+          <ellipse cx="0" cy="62" rx="110" ry="12" fill="#000" opacity=".18"/>
+          <path class="horse-tail" d="M-78,-38 C-110,-20 -112,20 -98,50 C-92,20 -86,0 -74,-20Z" fill="#3a2314" transform="translate(0,0)"/>
+          <rect x="-70" y="10" width="14" height="52" rx="6" fill="#6b3c1f"/><rect x="-46" y="10" width="14" height="52" rx="6" fill="#7a4626"/>
+          <rect x="34" y="10" width="14" height="52" rx="6" fill="#6b3c1f"/><rect x="56" y="10" width="14" height="52" rx="6" fill="#7a4626"/>
+          <ellipse cx="0" cy="-10" rx="86" ry="40" fill="#8a4f2a"/>
+          <g class="horse-head"><path d="M56,-30 C70,-70 86,-92 104,-98 C122,-100 132,-86 128,-74 C120,-60 104,-60 96,-50 C88,-36 84,-20 74,-6Z" fill="#8a4f2a"/>
+          <path d="M60,-36 C70,-70 86,-90 98,-96 L92,-80 C80,-66 72,-50 66,-30Z" fill="#3a2314"/>
+          <circle cx="112" cy="-84" r="4" fill="#1a0e06"/><path d="M98,-100 L104,-116 L108,-98Z" fill="#6b3c1f"/></g>
+          <path d="M-40,-46 Q0,-60 40,-46 L36,-20 Q0,-28 -36,-20Z" fill="#b3262e"/><path d="M-36,-22 Q0,-30 36,-22" stroke="#f4c542" stroke-width="4" fill="none"/>
+        </g>
+        <!-- БАСТЫ КИІЗ ҮЙ -->
+        <g id="yurt">
+          <ellipse cx="960" cy="842" rx="360" ry="34" fill="#1e4a17" opacity=".35"/>
+          <!-- дене -->
+          <path d="M690,600 L690,818 Q960,858 1230,818 L1230,600Z" fill="url(#felt)"/>
+          <!-- тігіс жолақтары -->
+          <g stroke="#c9b48e" stroke-width="3" opacity=".7"><path d="M760,640 L760,828"/><path d="M830,644 L830,836"/><path d="M1090,644 L1090,836"/><path d="M1160,640 L1160,828"/></g>
+          <!-- күмбез -->
+          <path d="M668,608 C710,488 850,420 902,404 L1018,404 C1070,420 1210,488 1252,608Z" fill="url(#feltDome)"/>
+          <g stroke="#b79a6a" stroke-width="4" fill="none" opacity=".75">
+            <path d="M915,406 C870,450 790,520 740,604"/><path d="M935,406 C915,460 880,530 860,606"/><path d="M960,406 L960,606"/><path d="M985,406 C1005,460 1040,530 1060,606"/><path d="M1005,406 C1050,450 1130,520 1180,604"/>
+          </g>
+          <!-- басқұр -->
+          <path d="M672,598 L1248,598 L1248,640 Q960,664 672,640Z" fill="#b3262e"/>
+          <path id="bqTop" d="M676,606 L1244,606" stroke="#f4c542" stroke-width="3"/>
+          <g id="bqOrn"></g>
+          <path d="M676,632 Q960,654 1244,632" stroke="#f4c542" stroke-width="3" fill="none"/>
+          <!-- үзік жиегі -->
+          <path d="M668,608 Q960,560 1252,608" stroke="#1f5fa8" stroke-width="10" fill="none" opacity=".85"/>
+          <!-- шаңырақ -->
+          <ellipse cx="960" cy="404" rx="62" ry="13" fill="#7a4a22"/>
+          <ellipse cx="960" cy="401" rx="50" ry="8" fill="#3a2010"/>
+          <path d="M908,400 Q960,370 1012,400" fill="#e8dcc4" stroke="#b79a6a" stroke-width="3"/>
+          <g id="smokeG"></g>
+          <!-- есік -->
+          <g id="doorG" onclick="enterYurt()">
+            <rect x="896" y="662" width="128" height="176" rx="4" fill="#6e3d17"/>
+            <rect x="906" y="672" width="108" height="166" class="doorglow" fill="url(#doorLight)"/>
+            <g class="door-l">
+              <rect x="906" y="672" width="54" height="166" fill="url(#doorWood)" stroke="#7a3f12" stroke-width="3"/>
+              <path d="M933,690 L950,712 L933,734 L916,712Z M933,760 L950,782 L933,804 L916,782Z" fill="none" stroke="#ffd65a" stroke-width="4"/>
+              <path d="M922,746 Q933,736 944,746" stroke="#ffd65a" stroke-width="3" fill="none"/>
+              <circle cx="953" cy="752" r="4" fill="#ffd65a"/>
+            </g>
+            <g class="door-r">
+              <rect x="960" y="672" width="54" height="166" fill="url(#doorWood)" stroke="#7a3f12" stroke-width="3"/>
+              <path d="M987,690 L1004,712 L987,734 L970,712Z M987,760 L1004,782 L987,804 L970,782Z" fill="none" stroke="#ffd65a" stroke-width="4"/>
+              <path d="M976,746 Q987,736 998,746" stroke="#ffd65a" stroke-width="3" fill="none"/>
+              <circle cx="967" cy="752" r="4" fill="#ffd65a"/>
+            </g>
+            <path d="M890,662 L1030,662 L1030,654 Q960,636 890,654Z" fill="#8a4a1a"/>
+            <path d="M906,662 Q960,644 1014,662" stroke="#ffd65a" stroke-width="3" fill="none"/>
+            <g id="doorRing"><ellipse class="ring" cx="960" cy="752" rx="90" ry="110" fill="none" stroke="#ffe066" stroke-width="8"/><ellipse class="ring" style="animation-delay:.9s" cx="960" cy="752" rx="90" ry="110" fill="none" stroke="#ffe066" stroke-width="8"/></g>
+          </g>
+          <!-- есік алдындағы кілем -->
+          <path d="M880,846 L1040,846 L1080,900 L840,900Z" fill="#b3262e" stroke="#f4c542" stroke-width="4"/>
+          <path d="M960,856 L990,873 L960,890 L930,873Z" fill="#f4c542"/>
+        </g>
+        <g id="flowers"></g>
+        <g id="grass"></g>
+        <g id="butterflies"></g>
+      </svg>
+    </div>
+
+    <div id="introCard">
+      <div id="introText"></div>
+      <button id="enterBtn" onclick="enterYurt()">Шаңыраққа кіру ➜</button>
+    </div>
+    <div class="ctrls">
+      <button class="cbtn" title="Оқушылар тізімі" onclick="openNames()">⚙️</button>
+      <button class="cbtn" title="Толық экран" onclick="toggleFS()">⛶</button>
+    </div>
+  </div>
+
+  <!-- ===================== ІШКІ КӨРІНІС ===================== -->
+  <div id="inside" class="scene">
+    <div class="room">
+      <svg id="inSvg" width="1920" height="1080" viewBox="0 0 1920 1080">
+        <defs>
+          <pattern id="lat" width="64" height="64" patternUnits="userSpaceOnUse">
+            <path d="M0,0 L64,64 M64,0 L0,64" stroke="#9c6430" stroke-width="7"/>
+            <circle cx="32" cy="32" r="5" fill="#5e3412"/><circle cx="0" cy="0" r="5" fill="#5e3412"/><circle cx="64" cy="0" r="5" fill="#5e3412"/><circle cx="0" cy="64" r="5" fill="#5e3412"/><circle cx="64" cy="64" r="5" fill="#5e3412"/>
+          </pattern>
+          <pattern id="diam" width="40" height="40" patternUnits="userSpaceOnUse">
+            <rect width="40" height="40" fill="#1f4f8f"/><path d="M20,4 L36,20 L20,36 L4,20Z" fill="#c0392b"/><path d="M20,12 L28,20 L20,28 L12,20Z" fill="#f4c542"/>
+          </pattern>
+          <pattern id="diam2" width="40" height="40" patternUnits="userSpaceOnUse">
+            <rect width="40" height="40" fill="#8e1f1f"/><path d="M20,4 L36,20 L20,36 L4,20Z" fill="#2e7d4f"/><path d="M20,12 L28,20 L20,28 L12,20Z" fill="#f4c542"/>
+          </pattern>
+          <radialGradient id="skyIn" cx=".5" cy=".8" r=".7"><stop offset="0" stop-color="#e9f7ff"/><stop offset="1" stop-color="#7cc4f2"/></radialGradient>
+          <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></linearGradient>
+          <linearGradient id="wallFelt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7d2a8"/><stop offset="1" stop-color="#c9ad7d"/></linearGradient>
+          <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2a12"/><stop offset="1" stop-color="#2e1407"/></linearGradient>
+          <radialGradient id="warm" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a1c"/><stop offset=".45" stop-color="#ffe08a"/><stop offset="1" stop-color="#a8741f"/></linearGradient>
+          <clipPath id="shClip"><circle cx="960" cy="-40" r="128"/></clipPath>
+        </defs>
+        <!-- күмбез ішкі -->
+        <rect width="1920" height="200" fill="#4a2214"/>
+        <g id="uyk"></g>
+        <!-- шаңырақ -->
+        <circle cx="960" cy="-40" r="128" fill="url(#skyIn)"/>
+        <g clip-path="url(#shClip)" stroke="#7a4a22" stroke-width="14" fill="none">
+          <path d="M800,-80 Q960,10 1120,-80"/><path d="M800,-30 Q960,60 1120,-30"/>
+          <path d="M880,-200 Q930,-40 880,120"/><path d="M1040,-200 Q990,-40 1040,120"/>
+        </g>
+        <circle cx="960" cy="-40" r="140" fill="none" stroke="#7a4a22" stroke-width="28"/>
+        <circle cx="960" cy="-40" r="154" fill="none" stroke="#f4c542" stroke-width="4"/>
+        <!-- кереге -->
+        <rect x="0" y="180" width="1920" height="240" fill="url(#wallFelt)"/>
+        <rect x="0" y="180" width="1920" height="240" fill="url(#lat)" opacity=".9"/>
+        <rect x="0" y="168" width="1920" height="22" fill="#b3262e"/>
+        <path d="M0,179 L1920,179" stroke="#f4c542" stroke-width="3" stroke-dasharray="16 10"/>
+        <!-- тұскиіздер -->
+        <g>
+          <rect x="18" y="196" width="230" height="200" rx="8" fill="url(#diam)" stroke="#f4c542" stroke-width="6"/>
+          <rect x="44" y="222" width="178" height="148" rx="6" fill="#7a1f1f" stroke="#f4c542" stroke-width="3"/>
+          <path d="M133,240 C95,265 95,330 133,352 C171,330 171,265 133,240Z" fill="none" stroke="#f4c542" stroke-width="5"/>
+          <path d="M133,270 C118,285 118,312 133,326 C148,312 148,285 133,270Z" fill="#f4c542"/>
+          <rect x="1672" y="196" width="230" height="200" rx="8" fill="url(#diam2)" stroke="#f4c542" stroke-width="6"/>
+          <rect x="1698" y="222" width="178" height="148" rx="6" fill="#1f3f7a" stroke="#f4c542" stroke-width="3"/>
+          <path d="M1787,240 C1749,265 1749,330 1787,352 C1825,330 1825,265 1787,240Z" fill="none" stroke="#f4c542" stroke-width="5"/>
+          <path d="M1787,270 C1772,285 1772,312 1787,326 C1802,312 1802,285 1787,270Z" fill="#f4c542"/>
+        </g>
+        <!-- домбыра -->
+        <g transform="translate(1515,230) rotate(-28)">
+          <rect x="-5" y="-110" width="10" height="120" fill="#6b3a16"/>
+          <path d="M0,0 C-34,6 -40,60 -30,90 C-20,120 20,120 30,90 C40,60 34,6 0,0Z" fill="#b8722e" stroke="#5e3412" stroke-width="3"/>
+          <circle cx="0" cy="60" r="7" fill="#3a1d0a"/>
+          <path d="M-2,-110 L-2,100 M2,-110 L2,100" stroke="#f6e7c0" stroke-width="1.2"/>
+          <rect x="-8" y="-122" width="16" height="16" rx="3" fill="#5e3412"/>
+        </g>
+        <!-- қамшы -->
+        <g transform="translate(395,215) rotate(14)">
+          <rect x="-4" y="0" width="8" height="70" rx="3" fill="#5e3412"/><path d="M0,70 C10,110 -10,140 6,180" stroke="#3a1d0a" stroke-width="5" fill="none"/>
+        </g>
+        <!-- еден -->
+        <path d="M0,392 Q960,350 1920,392 L1920,1080 L0,1080Z" fill="url(#floorG)"/>
+        <!-- текемет -->
+        <ellipse cx="960" cy="625" rx="935" ry="245" fill="#7d1f19" stroke="#f4c542" stroke-width="6"/>
+        <ellipse cx="960" cy="625" rx="895" ry="222" fill="#a8322a"/>
+        <ellipse cx="960" cy="625" rx="860" ry="203" fill="none" stroke="#f4c542" stroke-width="3" stroke-dasharray="20 12"/>
+        <g id="tekOrn"></g>
+        <!-- жарық сәулесі -->
+        <polygon class="beam" points="840,90 1080,90 1460,760 460,760" fill="url(#beamG)"/>
+        <!-- дастархан -->
+        <ellipse cx="960" cy="600" rx="585" ry="160" fill="#000" opacity=".3"/>
+        <ellipse cx="960" cy="582" rx="570" ry="148" fill="#c0392b"/>
+        <ellipse cx="960" cy="578" rx="548" ry="136" fill="#fff7e8"/>
+        <ellipse cx="960" cy="578" rx="526" ry="124" fill="none" stroke="#e0a82e" stroke-width="3" stroke-dasharray="14 8"/>
+        <g id="clothOrn"></g>
+        <g id="food"></g>
+        <g id="dustG"></g>
+        <rect width="1920" height="1080" fill="url(#warm)" pointer-events="none"/>
+      </svg>
+
+      <div class="banner side" id="bn-bi"><div class="ico">⚖️</div><div class="ttl">Билер</div><div class="cnt">0</div></div>
+      <div class="banner" id="bn-aks"><div class="ico">👑</div><div class="ttl">Ақсүйектер</div><div class="cnt">0</div></div>
+      <div class="banner side" id="bn-bat"><div class="ico">⚔️</div><div class="ttl">Батырлар</div><div class="cnt">0</div></div>
+
+      <div id="people"></div>
+
+      <div id="reveal">
+        <div id="rays"></div>
+        <div id="rName"></div>
+        <div id="roll">?</div>
+        <div id="rMsg"></div>
+      </div>
+    </div>
+
+    <div id="namebar"></div>
+
+    <div class="ctrls left">
+      <button class="cbtn" title="Сыртқа шығу" onclick="goOutside()">🏕️</button>
+      <div id="counter">0 / 0</div>
+      <button class="cbtn wide" title="Бағалау тақтасына өту" onclick="toGrading()" style="background:linear-gradient(180deg,#ffe48a,#f2b632);color:#4a1708">📊 Бағалауға өту</button>
+    </div>
+    <div class="ctrls">
+      <button class="cbtn wide" title="Кездейсоқ оқушы" onclick="pickRandom()">🎲 Кездейсоқ</button>
+      <button class="cbtn" title="Топтар тізімі" onclick="showSummary()">📋</button>
+      <button class="cbtn" id="sndBtn" title="Дыбыс" onclick="toggleSound()">🔊</button>
+      <button class="cbtn" title="Оқушылар тізімі" onclick="openNames()">⚙️</button>
+      <button class="cbtn" title="Қайта бастау" onclick="askReset()">↺</button>
+      <button class="cbtn" title="Толық экран" onclick="toggleFS()">⛶</button>
+    </div>
+  </div>
+
+  <canvas id="confetti" width="1920" height="1080"></canvas>
+  <div id="whiteout"></div>
+
+  <!-- Оқушылар тізімі -->
+  <div class="modal" id="mNames">
+    <div class="mbox">
+      <h2>Оқушылар тізімі</h2>
+      <p>Әр жолға бір оқушының атын жазыңыз (немесе тізімді көшіріп қойыңыз):</p>
+      <textarea id="namesTa" spellcheck="false"></textarea>
+      <div class="mrow"><button class="mbtn" onclick="saveNames()">✔ Сақтау</button><button class="mbtn gray" onclick="closeModal('mNames')">Болдырмау</button></div>
+    </div>
+  </div>
+  <!-- Қайта бастау -->
+  <div class="modal" id="mReset">
+    <div class="mbox" style="text-align:center">
+      <h2>Қайта бастау керек пе?</h2>
+      <p>Барлық оқушы орнынан тұрып, топтар қайта бөлінеді.</p>
+      <div class="mrow"><button class="mbtn" onclick="doReset()">Иә, қайта бастау</button><button class="mbtn gray" onclick="closeModal('mReset')">Жоқ</button></div>
+    </div>
+  </div>
+  <!-- Қорытынды -->
+  <div class="modal" id="mSum">
+    <div class="mbox">
+      <h2 id="sumTitle">Топтар</h2>
+      <div class="cols" id="sumCols"></div>
+      <div class="mrow"><button class="mbtn" onclick="toGrading()">📊 Бағалауға өту ➜</button><button class="mbtn gray" onclick="closeModal('mSum')">Жабу</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= БАПТАУЛАР ================= */
+const R = {
+  bi:  {one:'Би',      many:'Билер',      color:'#1f8a64', grad:'linear-gradient(160deg,#34b487,#125a42)', ico:'⚖️', sector:[90,210],  msg:'әділ сөздің иесі — Билер қатарында!'},
+  aks: {one:'Ақсүйек', many:'Ақсүйектер', color:'#7f34b0', grad:'linear-gradient(160deg,#a85ad8,#4a176b)', ico:'👑', sector:[210,330], msg:'текті әулеттің өкілі — Ақсүйектер қатарында!'},
+  bat: {one:'Батыр',   many:'Батырлар',   color:'#bf2b2f', grad:'linear-gradient(160deg,#e8503f,#7a1418)', ico:'⚔️', sector:[330,450], msg:'елдің қорғаны — Батырлар қатарында!'}
+};
+const KEYS = ['bi','aks','bat'];
+const DEFAULT_NAMES = ['Хожиакбар','Озодбек','Насиба','Файзбек','Суфяна','Умиджан','Мансур','Шахина','Хандамир','Райла','Шакжахон','Гаухар','Жасмина','Шамил','Шкурилло','Жасур','Илмира'];
+const STORE = 'shanyraq_topqa_bolu_v2_11synyp';
+const SEAT = {cx:960, cy:575, rx:700, ry:235};
+
+let state = {names:DEFAULT_NAMES.slice(), order:[]};
+try{ const s = JSON.parse(localStorage.getItem(STORE)); if(s && Array.isArray(s.names) && s.names.length){ state.names=s.names; state.order=Array.isArray(s.order)?s.order:[]; } }catch(e){}
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const rand = (a,b)=>a+Math.random()*(b-a);
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+
+/* ================= МАСШТАБ ================= */
+function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); $('stage').style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+function toggleFS(){ try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} }
+
+/* ================= ДЫБЫС ================= */
+let actx=null, soundOn=true;
+function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx && actx.state==='suspended') actx.resume(); return actx; }
+function tone(f,dur,type='sine',vol=.2,delay=0,slide=0){
+  if(!soundOn) return; const c=ac(); if(!c) return;
+  const t=c.currentTime+delay, o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05);
+}
+const sfx = {
+  tick(){ tone(rand(700,1000),.06,'square',.05); },
+  pluck(f,d=0){ tone(f,.5,'triangle',.22,d); tone(f*2,.25,'sine',.06,d); },
+  door(){ tone(160,.7,'sawtooth',.05,0,90); tone(90,.8,'sine',.3,.1,50); },
+  welcome(){ [392,440,523,587,659,784].forEach((f,i)=>sfx.pluck(f,i*.11)); },
+  step(){ tone(120,.08,'sine',.15); },
+  reveal(){ tone(70,.6,'sine',.5,0,40); [523,659,784,1046].forEach((f,i)=>tone(f,.6,'triangle',.18,.05+i*.09)); tone(1568,.9,'sine',.08,.4); },
+  sit(){ tone(660,.12,'sine',.12); tone(990,.2,'sine',.1,.08); },
+  fanfare(){ [523,523,659,784,659,784,1046].forEach((f,i)=>sfx.pluck(f,i*.15)); }
+};
+function toggleSound(){ soundOn=!soundOn; $('sndBtn').textContent=soundOn?'🔊':'🔇'; }
+
+/* ================= СЫРТҚЫ КӨРІНІСТІ ҚҰРУ ================= */
+(function buildOutside(){
+  const rays=$('sunrays');
+  for(let i=0;i<16;i++){ svgEl('path',{d:'M-10,-100 L0,-170 L10,-100Z',fill:'#ffe066',opacity:.75,transform:`rotate(${i*22.5})`},rays); }
+  const clouds=$('clouds');
+  const cl=[[120,0,1.2,95],[300,-30,0.9,120],[170,-60,1.5,80],[240,-90,0.8,140],[90,-15,1,105]];
+  cl.forEach((c,i)=>{
+    const g=svgEl('g',{class:'cloud',style:`animation-duration:${c[3]}s;animation-delay:-${c[3]*(i/5+.1)}s`},clouds);
+    const inner=svgEl('g',{transform:`translate(0,${c[0]}) scale(${c[2]})`,fill:'#fff',opacity:.92},g);
+    [[0,0,70,40],[60,-25,60,50],[120,0,70,38],[60,15,90,30]].forEach(e=>svgEl('ellipse',{cx:e[0],cy:e[1],rx:e[2],ry:e[3]},inner));
+  });
+  const birds=$('birds');
+  for(let i=0;i<6;i++){
+    const g=svgEl('g',{class:'bird',style:`animation-duration:${rand(22,34)}s;animation-delay:-${rand(0,30)}s`},birds);
+    const gg=svgEl('g',{transform:`translate(0,${rand(120,340)}) scale(${rand(.7,1.2)})`},g);
+    svgEl('path',{class:'wing',d:'M0,0 Q10,-12 20,0 Q30,-12 40,0',stroke:'#2a2a3a','stroke-width':4,fill:'none','stroke-linecap':'round',style:`animation-delay:-${rand(0,.4)}s`},gg);
+  }
+  const peaks=[[120,450],[340,380],[560,300],[820,350],[1080,330],[1320,270],[1580,340],[1830,380]];
+  const snow=$('snow');
+  peaks.forEach(([x,y])=>svgEl('polygon',{points:`${x-70},${y+70} ${x},${y-2} ${x+70},${y+70} ${x+36},${y+48} ${x+14},${y+64} ${x-12},${y+46} ${x-38},${y+60}`},snow));
+  // басқұр өрнегі
+  const bq=$('bqOrn');
+  for(let x=690;x<1240;x+=36){ svgEl('path',{d:`M${x},620 l9,-9 l9,9 l-9,9z`,fill:'#f4c542'},bq); }
+  // түтін
+  const sm=$('smokeG');
+  for(let i=0;i<5;i++) svgEl('circle',{class:'smoke',cx:960,cy:385,r:16,fill:'#f2f2f2',style:`animation-delay:${i*1.4}s`},sm);
+  // гүлдер
+  const fl=$('flowers'), cols=['#ff4f6d','#ffd23f','#ffffff','#b28dff','#ff8c42','#ff6fb5'];
+  for(let i=0;i<90;i++){
+    let x=rand(0,1920), y=rand(860,1070); if(x>820&&x<1100&&y<910) continue;
+    const g=svgEl('g',{class:'flower',style:`animation-delay:-${rand(0,3)}s`},fl);
+    const s=rand(.7,1.3), c=cols[i%cols.length];
+    svgEl('path',{d:`M${x},${y} L${x},${y-22*s}`,stroke:'#3d8a2e','stroke-width':3},g);
+    if(i%3===0){ // қызғалдақ
+      svgEl('path',{d:`M${x-9*s},${y-22*s} Q${x-10*s},${y-40*s} ${x-4*s},${y-36*s} L${x},${y-42*s} L${x+4*s},${y-36*s} Q${x+10*s},${y-40*s} ${x+9*s},${y-22*s} Q${x},${y-16*s} ${x-9*s},${y-22*s}Z`,fill:i%2?'#e8262e':'#ff4f6d'},g);
+    } else {
+      for(let k=0;k<5;k++){ const a=k*72*Math.PI/180; svgEl('circle',{cx:x+Math.cos(a)*7*s,cy:y-22*s+Math.sin(a)*7*s,r:5.5*s,fill:c},g); }
+      svgEl('circle',{cx:x,cy:y-22*s,r:4.5*s,fill:'#ffb400'},g);
+    }
+  }
+  // шөп
+  const gr=$('grass');
+  for(let i=0;i<260;i++){
+    const x=rand(0,1920), y=rand(870,1085), h=rand(22,55), lean=rand(-10,10);
+    svgEl('path',{class:'blade',d:`M${x-3},${y} Q${x+lean/2},${y-h/2} ${x+lean},${y-h} Q${x+lean/2+2},${y-h/2} ${x+4},${y}Z`,fill:['#3f9a34','#4fb03d','#2f7f2a','#66c04c'][i%4],style:`animation-delay:-${rand(0,2.6)}s;animation-duration:${rand(2,3.4)}s`},gr);
+  }
+  // көбелектер
+  const bf=$('butterflies');
+  [[420,900,'#ff9f1c'],[1300,930,'#b28dff'],[700,980,'#4cc9f0']].forEach(([x,y,c],i)=>{
+    const g=svgEl('g',{class:'butterfly',style:`animation-delay:-${i*3}s`},bf);
+    const gg=svgEl('g',{transform:`translate(${x},${y})`},g);
+    const w=svgEl('g',{class:'bwing'},gg);
+    svgEl('ellipse',{cx:-8,cy:-4,rx:9,ry:12,fill:c},w); svgEl('ellipse',{cx:8,cy:-4,rx:9,ry:12,fill:c},w);
+    svgEl('ellipse',{cx:-6,cy:8,rx:6,ry:7,fill:c},w); svgEl('ellipse',{cx:6,cy:8,rx:6,ry:7,fill:c},w);
+    svgEl('rect',{x:-1.5,y:-10,width:3,height:22,rx:1.5,fill:'#222'},gg);
+  });
+})();
+
+/* ================= ІШКІ КӨРІНІСТІ ҚҰРУ ================= */
+(function buildInside(){
+  const uyk=$('uyk'), cx=960, cy=-40;
+  for(let i=0;i<=44;i++){
+    const ex=-560+i*(3040/44), ey=172, dx=ex-cx, dy=ey-cy, L=Math.hypot(dx,dy);
+    const sx=cx+dx/L*150, sy=cy+dy/L*150;
+    svgEl('line',{x1:sx,y1:sy,x2:ex,y2:ey,stroke:'#b8301f','stroke-width':13,'stroke-linecap':'round'},uyk);
+    svgEl('line',{x1:sx,y1:sy,x2:ex,y2:ey,stroke:'#e85c40','stroke-width':3,opacity:.6},uyk);
+  }
+  // текемет өрнегі
+  const to=$('tekOrn');
+  for(let i=0;i<36;i++){
+    const a=i/36*Math.PI*2, x=960+Math.cos(a)*915, y=625+Math.sin(a)*234;
+    svgEl('path',{d:`M${x},${y-10} L${x+12},${y} L${x},${y+10} L${x-12},${y}Z`,fill:'#f4c542'},to);
+  }
+  // дастарқан өрнегі
+  const co=$('clothOrn');
+  for(let i=0;i<28;i++){
+    const a=i/28*Math.PI*2, x=960+Math.cos(a)*559, y=580+Math.sin(a)*142;
+    svgEl('circle',{cx:x,cy:y,r:4,fill:'#f4c542'},co);
+  }
+  // тағамдар
+  const f=$('food');
+  function plate(x,y,rx,ry){ svgEl('ellipse',{cx:x,cy:y+4,rx:rx,ry:ry,fill:'#000',opacity:.12},f); svgEl('ellipse',{cx:x,cy:y,rx:rx,ry:ry,fill:'#fff',stroke:'#e0a82e','stroke-width':3},f); svgEl('ellipse',{cx:x,cy:y,rx:rx*.8,ry:ry*.8,fill:'none',stroke:'#2f6fb8','stroke-width':2,'stroke-dasharray':'6 4'},f); }
+  function bauyrsak(x,y){ plate(x,y,70,26);
+    const pts=[[-34,0],[-12,4],[12,4],[34,0],[-22,-10],[0,-8],[22,-10],[-10,-20],[12,-20],[0,-30]];
+    pts.forEach(([dx,dy])=>{ svgEl('ellipse',{cx:x+dx,cy:y+dy,rx:14,ry:10,fill:'#d8902f',stroke:'#a8661a','stroke-width':1.5},f); svgEl('ellipse',{cx:x+dx-4,cy:y+dy-3,rx:5,ry:3,fill:'#f7c66b'},f); });
+  }
+  function kese(x,y){ svgEl('ellipse',{cx:x,cy:y+14,rx:18,ry:5,fill:'#000',opacity:.15},f);
+    svgEl('path',{d:`M${x-19},${y} Q${x-16},${y+18} ${x},${y+18} Q${x+16},${y+18} ${x+19},${y}Z`,fill:'#fff',stroke:'#2f6fb8','stroke-width':2},f);
+    svgEl('path',{d:`M${x-15},${y+7} Q${x},${y+12} ${x+15},${y+7}`,stroke:'#2f6fb8','stroke-width':3,fill:'none'},f);
+    svgEl('ellipse',{cx:x,cy:y,rx:19,ry:5,fill:'#a5612a',stroke:'#fff','stroke-width':2},f); }
+  function apple(x,y,c){ svgEl('circle',{cx:x,cy:y,r:13,fill:c},f); svgEl('circle',{cx:x-4,cy:y-4,r:4,fill:'#fff',opacity:.5},f); svgEl('path',{d:`M${x},${y-12} q4,-8 10,-6 q-4,6 -10,6`,fill:'#3d8a2e'},f); }
+  // ет табақ (бешбармақ)
+  plate(960,590,135,42);
+  svgEl('ellipse',{cx:960,cy:586,rx:110,ry:30,fill:'#f2d48a'},f);
+  for(let i=0;i<14;i++){ svgEl('ellipse',{cx:960+rand(-80,80),cy:582+rand(-16,10),rx:rand(12,20),ry:rand(7,11),fill:['#8a4a2a','#a05a34','#6f3a20'][i%3]},f); }
+  for(let i=0;i<6;i++){ svgEl('ellipse',{cx:960+rand(-70,70),cy:580+rand(-14,8),rx:8,ry:4,fill:'none',stroke:'#fff','stroke-width':2},f); }
+  // самаурын
+  const sx=960, sy=505;
+  svgEl('ellipse',{cx:sx,cy:sy+8,rx:46,ry:10,fill:'#000',opacity:.2},f);
+  svgEl('path',{d:`M${sx-26},${sy} L${sx-34},${sy-14} L${sx+34},${sy-14} L${sx+26},${sy}Z`,fill:'url(#brass)'},f);
+  svgEl('path',{d:`M${sx-34},${sy-14} C${sx-50},${sy-60} ${sx-40},${sy-96} ${sx},${sy-100} C${sx+40},${sy-96} ${sx+50},${sy-60} ${sx+34},${sy-14}Z`,fill:'url(#brass)',stroke:'#8a5a14','stroke-width':2},f);
+  svgEl('rect',{x:sx-14,y:sy-122,width:28,height:24,rx:4,fill:'url(#brass)'},f);
+  svgEl('circle',{cx:sx,cy:sy-128,r:7,fill:'#8a5a14'},f);
+  svgEl('path',{d:`M${sx+30},${sy-40} l22,6 l0,6 l-22,-2z`,fill:'#8a5a14'},f);
+  svgEl('path',{d:`M${sx-46},${sy-74} q-18,10 -4,30 M${sx+46},${sy-74} q18,10 4,30`,stroke:'#8a5a14','stroke-width':5,fill:'none'},f);
+  for(let i=0;i<3;i++) svgEl('path',{class:'steam',d:`M${sx-8+i*8},${sy-134} q-8,-14 0,-26 q8,-12 0,-24`,stroke:'#fff','stroke-width':4,fill:'none','stroke-linecap':'round',style:`animation-delay:${i}s`},f);
+  bauyrsak(745,545); bauyrsak(1175,545); bauyrsak(790,640); bauyrsak(1130,640);
+  // жеміс табақ
+  plate(590,585,62,22); apple(570,578,'#d62828'); apple(600,574,'#7cb518'); apple(620,584,'#d62828'); apple(588,590,'#f4a259');
+  // құрт
+  plate(1330,585,62,22); for(let i=0;i<9;i++) svgEl('circle',{cx:1330+rand(-38,38),cy:580+rand(-10,8),r:9,fill:'#f7f3e6',stroke:'#d8cfb8','stroke-width':1.5},f);
+  // кәмпит
+  [[880,500],[1040,500],[690,520],[1230,520]].forEach(([x,y])=>{ svgEl('ellipse',{cx:x,cy:y,rx:20,ry:8,fill:'#fff',stroke:'#e0a82e','stroke-width':2},f); [['#e63946',-8],['#ffb703',4],['#3a86ff',10]].forEach(([c,dx])=>svgEl('rect',{x:x+dx-4,y:y-8,width:9,height:7,rx:2,fill:c},f)); });
+  // кеселер
+  [[650,520],[1270,520],[560,630],[1360,630],[690,690],[1230,690],[880,700],[1040,700],[480,580],[1440,580]].forEach(([x,y])=>kese(x,y));
+  // шаң бөлшектері
+  const d=$('dustG');
+  for(let i=0;i<45;i++){ const y=rand(150,720), w=(y-90)/670*500+120; svgEl('circle',{class:'dust',cx:960+rand(-w,w),cy:y,r:rand(1.5,3.5),fill:'#fff6d6',style:`animation-duration:${rand(5,10)}s;animation-delay:-${rand(0,10)}s`},d); }
+})();
+
+/* ================= КЕЙІПКЕРЛЕР (SVG) ================= */
+function figureSVG(role){
+  const skin='#f2c79a', ink='#2b1b12';
+  if(role==='mystery'){
+    return `<svg viewBox="0 0 120 160">
+      <ellipse cx="60" cy="150" rx="50" ry="11" fill="#140b1f"/>
+      <path d="M38,88 Q60,80 82,88 L100,146 Q60,158 20,146Z" fill="#1d1330" stroke="#ffd65a" stroke-width="2" stroke-opacity=".6"/>
+      <circle cx="60" cy="60" r="22" fill="#1d1330" stroke="#ffd65a" stroke-width="2" stroke-opacity=".6"/>
+      <path d="M36,52 C36,30 46,18 60,16 C74,18 84,30 84,52Z" fill="#1d1330" stroke="#ffd65a" stroke-width="2" stroke-opacity=".6"/>
+      <text x="60" y="76" text-anchor="middle" font-size="40" font-weight="900" fill="#ffd65a" font-family="Nunito,Arial">?</text>
+    </svg>`;
+  }
+  const P={
+    bi:{robe:'#24614f',dark:'#173f33',acc:'#f4c542'},
+    aks:{robe:'#6c2a8f',dark:'#45175e',acc:'#f4c542'},
+    bat:{robe:'#8794a0',dark:'#5d6873',acc:'#c0392b'}
+  }[role];
+  let back='', front='', hat='', extra='';
+  if(role==='bat'){
+    back=`<path d="M34,86 L8,152 Q60,164 112,152 L86,86Z" fill="#a3242b"/><path d="M34,86 L8,152" stroke="#7a1418" stroke-width="3"/>`;
+    extra=`<g stroke="#6b7680" stroke-width="2" stroke-dasharray="3 3" fill="none"><path d="M34,100 Q60,96 86,100"/><path d="M30,112 Q60,108 90,112"/><path d="M27,124 Q60,120 93,124"/><path d="M24,140 Q60,146 96,140"/></g>
+      <path d="M26,128 Q60,136 94,128 L95,137 Q60,145 25,137Z" fill="#5a3a1a"/><rect x="54" y="129" width="12" height="11" rx="2" fill="#f4c542"/>`;
+    hat=`<path d="M37,58 Q35,82 50,86 L70,86 Q85,82 83,58" fill="#8794a0" stroke="#5d6873" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M37,58 C37,36 47,22 60,10 C73,22 83,36 83,58 Q60,52 37,58Z" fill="#c3ccd4" stroke="#6b7680" stroke-width="2"/>
+      <path d="M42,40 C46,28 52,20 60,12 L60,54 Q50,54 40,57Z" fill="#e8edf1" opacity=".6"/>
+      <path d="M36,56 Q60,48 84,56 L84,62 Q60,54 36,62Z" fill="#f4c542"/>
+      <rect x="58" y="54" width="4" height="16" rx="2" fill="#8a96a2"/>
+      <path d="M60,10 L60,0" stroke="#6b7680" stroke-width="3"/>
+      <path d="M60,2 C74,-6 92,0 100,14 C88,8 74,8 62,8Z" fill="#d62828"/>`;
+    front=`<path d="M48,73 Q54,69 60,72 Q66,69 72,73 Q66,76 60,74 Q54,76 48,73Z" fill="${ink}"/>
+      <g><circle cx="24" cy="118" r="23" fill="#c0392b" stroke="#f4c542" stroke-width="4"/><circle cx="24" cy="118" r="14" fill="none" stroke="#f4c542" stroke-width="2"/><circle cx="24" cy="118" r="6" fill="#f4c542"/></g>
+      <path d="M104,8 L104,152" stroke="#7a4a22" stroke-width="5"/><path d="M98,14 L104,-6 L110,14Z" fill="#c3ccd4" stroke="#6b7680"/><path d="M100,18 L108,18" stroke="#d62828" stroke-width="4"/>`;
+  }
+  if(role==='bi'){
+    extra=`<path d="M60,86 L60,152" stroke="${P.acc}" stroke-width="4"/><path d="M46,86 L60,104 L74,86" stroke="${P.acc}" stroke-width="4" fill="none"/>
+      <path d="M30,120 L40,128 M90,120 L80,128" stroke="${P.acc}" stroke-width="3"/>`;
+    hat=`<path d="M38,56 C36,38 46,24 60,20 C74,24 84,38 82,56Z" fill="#fbf6ea" stroke="#d6cbb2" stroke-width="2"/>
+      <path d="M48,32 Q60,26 72,32" stroke="#d6cbb2" stroke-width="2" fill="none"/>
+      <path d="M34,58 Q60,50 86,58 L88,48 Q78,54 70,52 L60,54 L50,52 Q42,54 32,48Z" fill="#1d1d1d"/>
+      <circle cx="60" cy="19" r="4" fill="#1d1d1d"/>`;
+    front=`<path d="M41,68 Q42,98 60,104 Q78,98 79,68 Q72,80 60,80 Q48,80 41,68Z" fill="#f4f4ef" stroke="#d9d9d0" stroke-width="1.5"/>
+      <path d="M47,73 Q54,68 60,72 Q66,68 73,73 Q66,77 60,75 Q54,77 47,73Z" fill="#fafaf5" stroke="#d9d9d0"/>
+      <path d="M50,86 Q60,92 70,86 M52,94 Q60,98 68,94" stroke="#d9d9d0" stroke-width="1.5" fill="none"/>
+      <path d="M104,24 L104,152" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="22" r="7" fill="#f4c542" stroke="#a8741f" stroke-width="2"/>`;
+  }
+  if(role==='aks'){
+    extra=`<path d="M60,86 L60,152" stroke="${P.acc}" stroke-width="5"/>
+      <g fill="${P.acc}"><circle cx="42" cy="108" r="3"/><circle cx="78" cy="108" r="3"/><circle cx="36" cy="130" r="3"/><circle cx="84" cy="130" r="3"/><circle cx="48" cy="142" r="3"/><circle cx="72" cy="142" r="3"/></g>
+      <path d="M20,146 Q60,158 100,146" stroke="${P.acc}" stroke-width="5" fill="none"/>
+      <path d="M44,88 Q60,104 76,88" stroke="${P.acc}" stroke-width="3" fill="none"/>
+      <g fill="#f4c542"><circle cx="48" cy="93" r="3"/><circle cx="54" cy="98" r="3"/><circle cx="60" cy="100" r="3.5"/><circle cx="66" cy="98" r="3"/><circle cx="72" cy="93" r="3"/></g>`;
+    hat=`<path d="M41,52 L47,22 Q60,12 73,22 L79,52 Q60,46 41,52Z" fill="#c0392b"/>
+      <path d="M47,24 L52,48 M60,16 L60,47 M73,24 L68,48" stroke="#f4c542" stroke-width="2.5"/>
+      <path d="M35,54 Q60,44 85,54 L85,64 Q60,55 35,64Z" fill="#7a4b2a"/>
+      <path d="M38,56 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5 l3,-5 l3,5" stroke="#a87650" stroke-width="2" fill="none"/>
+      <g transform="translate(60,14)">
+        <ellipse cx="-7" cy="-8" rx="5" ry="13" transform="rotate(-22)" fill="#fff"/><ellipse cx="7" cy="-8" rx="5" ry="13" transform="rotate(22)" fill="#fff"/>
+        <ellipse cx="0" cy="-12" rx="5" ry="15" fill="#fafafa"/>
+        <circle cx="-11" cy="-19" r="3" fill="#2b2b2b"/><circle cx="11" cy="-19" r="3" fill="#2b2b2b"/><circle cx="0" cy="-26" r="3" fill="#2b2b2b"/>
+        <circle cx="0" cy="0" r="5" fill="#f4c542"/>
+      </g>`;
+  }
+  return `<svg viewBox="0 0 120 160">
+    ${back}
+    <ellipse cx="60" cy="149" rx="52" ry="12" fill="${P.dark}"/>
+    <path d="M38,88 Q60,80 82,88 L100,146 Q60,158 20,146Z" fill="${P.robe}"/>
+    ${extra}
+    <path d="M41,92 Q24,112 46,128" stroke="${P.robe}" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <path d="M79,92 Q96,112 74,128" stroke="${P.robe}" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <path d="M41,92 Q24,112 46,128" stroke="${P.dark}" stroke-width="2" fill="none" opacity=".5"/>
+    <circle cx="51" cy="128" r="7" fill="${skin}"/><circle cx="69" cy="128" r="7" fill="${skin}"/>
+    <rect x="54" y="76" width="12" height="12" fill="${skin}"/>
+    <circle cx="39" cy="64" r="5" fill="${skin}"/><circle cx="81" cy="64" r="5" fill="${skin}"/>
+    <circle cx="60" cy="62" r="21" fill="${skin}"/>
+    <path d="M40,58 Q42,44 60,42 Q78,44 80,58 Q74,50 60,50 Q46,50 40,58Z" fill="${ink}"/>
+    <path d="M47,56 Q52,53 56,56 M64,56 Q68,53 73,56" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="52" cy="63" r="3" fill="${ink}"/><circle cx="68" cy="63" r="3" fill="${ink}"/>
+    <circle cx="53" cy="62" r="1" fill="#fff"/><circle cx="69" cy="62" r="1" fill="#fff"/>
+    <circle cx="46" cy="71" r="4" fill="#f08a7a" opacity=".55"/><circle cx="74" cy="71" r="4" fill="#f08a7a" opacity=".55"/>
+    <path d="M54,74 Q60,79 66,74" stroke="#8a3b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${hat}
+    ${front}
+  </svg>`;
+}
+
+/* ================= ОРЫНДАР ================= */
+function cap(){ return Math.max(1, Math.ceil(state.names.length/3)); }
+function seatList(role){
+  const c=cap(), [a,b]=R[role].sector, pts=[];
+  // доға ұзындығы бойынша біркелкі орналастыру
+  const N=400, samp=[], cum=[0];
+  for(let j=0;j<=N;j++){ const ang=(a+(b-a)*j/N)*Math.PI/180; const cc=Math.cos(ang), ss=Math.sin(ang); samp.push({x:SEAT.cx+SEAT.rx*Math.sign(cc)*Math.pow(Math.abs(cc),1.6), y:SEAT.cy+SEAT.ry*Math.sign(ss)*Math.pow(Math.abs(ss),.8)}); if(j) cum.push(cum[j-1]+Math.hypot(samp[j].x-samp[j-1].x, samp[j].y-samp[j-1].y)); }
+  const total=cum[N];
+  for(let i=0;i<c;i++){ const target=total*(i+.5)/c; let j=cum.findIndex(v=>v>=target); if(j<0) j=N; pts.push(samp[j]); }
+  const mid=(c-1)/2, idx=[...Array(c).keys()].sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid)||p-q);
+  return idx.map(i=>pts[i]);
+}
+function seatScale(y){ const base=Math.min(1, 10.5/cap()); const t=(y-(SEAT.cy-SEAT.ry))/(2*SEAT.ry); return base*(0.8+0.28*t); }
+function counts(){ const c={bi:0,aks:0,bat:0}; state.order.forEach(o=>c[o.r]++); return c; }
+
+/* ================= ИНТЕРФЕЙС ================= */
+const people=$('people');
+function makePerson(name, role){
+  const d=document.createElement('div'); d.className='person';
+  d.innerHTML=`<div class="tag"></div><div class="fig"></div><div class="nm"></div>`;
+  d.querySelector('.nm').textContent=name;
+  setRole(d, role); people.appendChild(d); return d;
+}
+function setRole(d, role){
+  d.querySelector('.fig').innerHTML=figureSVG(role);
+  if(R[role]){ const t=d.querySelector('.tag'); t.textContent=R[role].one; t.style.background=R[role].grad; }
+}
+function place(d, x, y, s, instant){
+  if(instant) d.style.transition='none';
+  d.style.left=x+'px'; d.style.top=y+'px'; d.style.transform=`translate(-50%,-100%) scale(${s})`;
+  if(instant){ d.offsetHeight; d.style.transition=''; }
+}
+function seatPerson(d, role, k, instant){
+  const s=seatList(role)[k];
+  place(d, s.x, s.y, seatScale(s.y), instant);
+  d.style.zIndex=10+Math.round((s.y-300)/18);
+}
+function renderBanners(){
+  const c=counts(), m=cap();
+  KEYS.forEach(k=>{ const b=$('bn-'+k); b.style.background=R[k].grad; b.querySelector('.cnt').textContent=`${c[k]} / ${m}`; });
+  $('counter').textContent=`Отырғандар: ${state.order.length} / ${state.names.length}`;
+}
+function renderChips(){
+  const bar=$('namebar'); bar.innerHTML='';
+  const placed={}; state.order.forEach(o=>placed[o.n]=o.r);
+  state.names.forEach(n=>{
+    const b=document.createElement('button'); b.className='chip'+(state.names.length>24?' small':''); b.textContent=n;
+    if(placed[n]){ b.classList.add('done'); b.style.background=R[placed[n]].grad; b.dataset.r=R[placed[n]].one; }
+    else b.onclick=()=>pick(n,b);
+    bar.appendChild(b);
+  });
+  bar.classList.toggle('hidden', state.order.length>=state.names.length && state.names.length>0);
+}
+function rebuildRoom(){
+  people.innerHTML='';
+  const c={bi:0,aks:0,bat:0};
+  state.order.forEach(o=>{ const d=makePerson(o.n,o.r); seatPerson(d,o.r,c[o.r]++,true); d.classList.add('seated'); });
+  renderBanners(); renderChips();
+}
+
+/* ================= ТОПҚА БӨЛУ ================= */
+let busy=false;
+function chooseRole(){
+  const c=counts(), min=Math.min(c.bi,c.aks,c.bat);
+  const opts=KEYS.filter(k=>c[k]===min);
+  return opts[Math.floor(Math.random()*opts.length)];
+}
+function pickRandom(){
+  if(busy) return;
+  const placed=new Set(state.order.map(o=>o.n));
+  const left=state.names.filter(n=>!placed.has(n));
+  if(!left.length){ showSummary(); return; }
+  const n=left[Math.floor(Math.random()*left.length)];
+  const chip=[...document.querySelectorAll('.chip')].find(c=>c.textContent===n && !c.classList.contains('done'));
+  pick(n, chip);
+}
+async function pick(name, chip){
+  if(busy) return; if(state.order.some(o=>o.n===name)) return;
+  busy=true; ac();
+  const role=chooseRole(), k=counts()[role];
+  if(chip) chip.classList.add('pending');
+  $('namebar').classList.add('dim');
+  const rv=$('reveal'), roll=$('roll'), rays=$('rays'), msg=$('rMsg');
+  $('rName').textContent=name; roll.textContent='?'; roll.style.background='#2a1208'; roll.classList.remove('final');
+  rays.classList.remove('on'); msg.classList.remove('on');
+  rv.classList.add('show');
+
+  // 1) Есіктен кіреді
+  const d=makePerson(name,'mystery');
+  d.style.zIndex=60; place(d,960,1420,2.45,true);
+  d.classList.add('walk');
+  await sleep(60);
+  d.style.transitionDuration='1.3s';
+  place(d,960,835,2.45);
+  for(let i=0;i<6;i++) setTimeout(()=>sfx.step(), i*210);
+  await sleep(1350);
+  d.classList.remove('walk'); d.style.transitionDuration='';
+
+  // 2) Барабан — рөл таңдау
+  const fig=d.querySelector('.fig');
+  let delay=55, i=Math.floor(Math.random()*3);
+  while(delay<430){
+    i=(i+1)%3; const key=KEYS[i];
+    roll.textContent=R[key].one; roll.style.background=R[key].grad;
+    fig.innerHTML=figureSVG(key); fig.style.filter='brightness(.12)';
+    sfx.tick(); await sleep(delay); delay*=1.14;
+  }
+  // 3) Нәтиже
+  roll.textContent=R[role].one+'!'; roll.style.background=R[role].grad;
+  roll.classList.remove('final'); void roll.offsetWidth; roll.classList.add('final');
+  setRole(d, role); fig.style.filter='';
+  fig.classList.remove('flash'); void fig.offsetWidth; fig.classList.add('flash');
+  rays.style.setProperty('--rc', R[role].color==='#1f8a64'?'#7fffc4':R[role].color==='#7f34b0'?'#e3b0ff':'#ffb09f');
+  rays.classList.add('on');
+  msg.textContent=`${name} — ${R[role].msg}`; msg.classList.add('on');
+  sfx.reveal(); confetti(role);
+  state.order.push({n:name,r:role}); save();
+  await sleep(2300);
+
+  // 4) Дастарханға барып отырады
+  rv.classList.remove('show'); rays.classList.remove('on');
+  d.classList.add('walk');
+  seatPerson(d, role, k);
+  d.style.zIndex=60;
+  await sleep(1300);
+  d.classList.remove('walk');
+  seatPerson(d, role, k, true);
+  d.classList.add('seated'); sfx.sit();
+  const bn=$('bn-'+role); bn.classList.remove('bump'); void bn.offsetWidth; bn.classList.add('bump');
+  renderBanners(); renderChips();
+  $('namebar').classList.remove('dim');
+  busy=false;
+  if(state.order.length>=state.names.length){ await sleep(900); sfx.fanfare(); confetti(null); showSummary(true); }
+}
+
+/* ================= КОНФЕТТИ ================= */
+const cv=$('confetti'), cx2=cv.getContext('2d'); let parts=[], running=false;
+function confetti(role){
+  const pal = role ? [R[role].color,'#f4c542','#ffffff','#ffe9a8'] : ['#1f8a64','#7f34b0','#bf2b2f','#f4c542','#ffffff','#4cc9f0'];
+  const ox=960, oy=role?560:300;
+  for(let i=0;i<(role?170:320);i++){
+    const a=rand(0,Math.PI*2), v=rand(8,24);
+    parts.push({x:role?ox:rand(0,1920), y:role?oy:rand(-200,0), vx:role?Math.cos(a)*v:rand(-3,3), vy:role?Math.sin(a)*v-8:rand(2,8), r:rand(0,6.28), vr:rand(-.3,.3), w:rand(10,18), h:rand(6,12), c:pal[i%pal.length], life:0});
+  }
+  if(!running){ running=true; requestAnimationFrame(tickConf); }
+}
+function tickConf(){
+  cx2.clearRect(0,0,1920,1080);
+  parts.forEach(p=>{ p.vy+=.45; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+    cx2.save(); cx2.translate(p.x,p.y); cx2.rotate(p.r); cx2.fillStyle=p.c; cx2.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.life*.15)),p.w,p.h*Math.abs(Math.cos(p.life*.15))+1); cx2.restore(); });
+  parts=parts.filter(p=>p.y<1150);
+  if(parts.length) requestAnimationFrame(tickConf); else { running=false; cx2.clearRect(0,0,1920,1080); }
+}
+
+/* ================= КІРУ / ШЫҒУ ================= */
+let entering=false;
+function enterYurt(){
+  if(entering) return; entering=true; ac();
+  $('doorRing').classList.remove('on');
+  $('introCard').classList.add('hide');
+  sfx.door();
+  $('outside').classList.add('open');
+  setTimeout(()=>$('outside').classList.add('zoom'), 800);
+  setTimeout(()=>$('whiteout').style.opacity=1, 1750);
+  setTimeout(()=>{
+    $('outside').style.display='none';
+    rebuildRoom();
+    $('inside').classList.add('show');
+    $('whiteout').style.opacity=0;
+    sfx.welcome();
+    entering=false;
+  }, 2650);
+}
+function goOutside(){
+  if(busy) return;
+  const o=$('outside'); $('inside').classList.remove('show');
+  o.style.display=''; o.classList.remove('zoom','open');
+  $('introCard').classList.remove('hide');
+  $('doorRing').classList.add('on');
+}
+
+/* ================= КІРІСПЕ МӘТІН ================= */
+(function intro(){
+  const segs=[['Бүгін біздің құтты шаңыраққа ',''],['BR'],['Ақсүйектер','aks'],[', ',''],['Билер','bi'],[', ',''],['Батырлар','bat'],[' жиналып жатыр!',''],['BR'],['Олармен танысайық!','gold']];
+  const box=$('introText'), chars=[];
+  segs.forEach(([t,c])=>{
+    if(t==='BR'){ box.appendChild(document.createElement('br')); return; }
+    const w=document.createElement('span'); if(c) w.className='hl-'+c;
+    [...t].forEach(ch=>{ const s=document.createElement('span'); s.className='ch'; s.textContent=ch; w.appendChild(s); chars.push(s); });
+    box.appendChild(w);
+  });
+  let i=0;
+  setTimeout(function step(){
+    if(i<chars.length){ chars[i++].classList.add('on'); setTimeout(step, 42); }
+    else { $('enterBtn').classList.add('on'); $('doorRing').classList.add('on'); }
+  }, 900);
+  $('introCard').addEventListener('click',e=>{ if(e.target.id==='enterBtn') return; chars.forEach(c=>c.classList.add('on')); i=chars.length; });
+})();
+
+/* ================= МОДАЛЬДАР ================= */
+function closeModal(id){ $(id).classList.remove('show'); }
+function openNames(){ if(busy) return; $('namesTa').value=state.names.join('\n'); $('mNames').classList.add('show'); setTimeout(()=>$('namesTa').focus(),50); }
+function saveNames(){
+  const seen=new Set(), list=[];
+  $('namesTa').value.split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).forEach(n=>{ let m=n, j=2; while(seen.has(m)) m=`${n} ${j++}`; seen.add(m); list.push(m); });
+  if(!list.length) return;
+  state.names=list; state.order=[]; save(); closeModal('mNames'); rebuildRoom();
+}
+function askReset(){ if(busy) return; $('mReset').classList.add('show'); }
+function doReset(){ state.order=[]; save(); closeModal('mReset'); rebuildRoom(); }
+function showSummary(done){
+  $('sumTitle').textContent = done ? '🎉 Сынып топқа бөлінді! 🎉' : 'Топтар';
+  const cols=$('sumCols'); cols.innerHTML='';
+  KEYS.forEach(k=>{
+    const c=document.createElement('div'); c.className='col'; c.style.background=R[k].grad;
+    const list=state.order.filter(o=>o.r===k).map(o=>`<li>${o.n.replace(/</g,'&lt;')}</li>`).join('');
+    c.innerHTML=`<h3>${R[k].ico} ${R[k].many}</h3><ol>${list||'<li style="opacity:.6;list-style:none">— әзірге бос —</li>'}</ol>`;
+    cols.appendChild(c);
+  });
+  $('mSum').classList.add('show');
+}
+addEventListener('keydown',e=>{
+  if($('mNames').classList.contains('show')) return;
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); if($('inside').classList.contains('show')) pickRandom(); else enterYurt(); }
+  if(e.key==='Escape') document.querySelectorAll('.modal').forEach(m=>m.classList.remove('show'));
+});
+renderBanners();
+
+/* ================= БАҒАЛАУ ЖҮЙЕСІНЕ ЖІБЕРУ ================= */
+const G_TOPIC="https://ntfy.sh/ashyq-sabaq-10a-tarih-k7q2m9x4w";
+const G_STUDENTS=["Хожиакбар","Озодбек","Насиба","Файзбек","Суфяна","Умиджан","Мансур","Шахина","Хандамир","Райла","Шакжахон","Гаухар","Жасмина","Шамил","Шкурилло","Жасур","Илмира"];
+const G_IDX={aks:0,bi:1,bat:2};
+function gEmpty(){const n=G_STUDENTS.length;return {v:0,g:Array(n).fill(-1),p:Array(n).fill(1),hw:Array(n).fill(0),t1:{},t2:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],t3:[[0,0],[0,0],[0,0]]};}
+function gFind(name){
+  const low=name.trim().toLowerCase();
+  let i=G_STUDENTS.findIndex(f=>f.split(" ").some(w=>w.toLowerCase()===low));
+  if(i<0) i=G_STUDENTS.findIndex(f=>f.toLowerCase().includes(low));
+  if(i<0){ const k=state.names.indexOf(name); if(k>=0 && k<G_STUDENTS.length) i=k; }
+  return i;
+}
+let gSending=false;
+async function toGrading(){
+  if(gSending||busy) return; gSending=true;
+  let base=gEmpty();
+  try{
+    const r=await fetch(G_TOPIC+"/json?poll=1&since=all"); const lines=(await r.text()).trim().split("\n");
+    for(const l of lines){ try{const m=JSON.parse(l); if(m.event==="message"){const o=JSON.parse(m.message); if(o.v>base.v) base=Object.assign(gEmpty(),o);} }catch(e){} }
+  }catch(e){}
+  base.g=base.g.map(()=>-1);
+  const cnt=[0,0,0];
+  state.order.forEach(o=>{ const i=gFind(o.n); if(i<0) return; const g=G_IDX[o.r]; base.g[i]=g; base.p[i]=Math.floor(cnt[g]/2)+1; cnt[g]++; });
+  // тақ санды топта соңғы оқушы алдыңғы жұпқа қосылады
+  [0,1,2].forEach(g=>{ if(cnt[g]>1 && cnt[g]%2===1){ const last=Math.floor((cnt[g]-1)/2)+1; base.p.forEach((p,i)=>{ if(base.g[i]===g && p===last) base.p[i]=last-1; }); } });
+  base.v=Date.now();
+  try{ localStorage.setItem("baga10a_handoff", JSON.stringify(base)); }catch(e){}
+  try{ new BroadcastChannel("ashyq-sabaq-10a-tarih-k7q2m9x4w").postMessage(base); }catch(e){}
+  try{ await fetch(G_TOPIC,{method:"POST",body:JSON.stringify(base)}); }catch(e){}
+  location.href="index.html#board";
+}
+</script>
+</body>
+</html>
